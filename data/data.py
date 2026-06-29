@@ -1,0 +1,17 @@
+from dataclasses import dataclass
+
+
+@dataclass
+class Person:
+    first_name:str = None
+    last_name:str = None
+    email:str = None
+    phone:str = None
+    date_of_birth:str = None
+    gender:str = None
+    country:str = None
+    city:str = None
+    password:str = None
+    bio:str = None
+    interests:str = None
+

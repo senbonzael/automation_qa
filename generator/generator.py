@@ -1,0 +1,23 @@
+from data.data import Person
+from faker import Faker
+import random
+
+fake = Faker(['en_US'])
+
+Faker.seed()
+
+
+def generated_person():
+    return Person(
+        first_name=fake.first_name(),
+        last_name=fake.last_name(),
+        email=fake.email(),
+        phone=fake.password(length=10, upper_case=False, lower_case=False, special_chars=False),
+        date_of_birth=fake.date_of_birth(minimum_age=18, maximum_age=96).strftime('%d%m%Y'),
+        gender=random.choice(['male', 'female', 'other']),
+        country=fake.country(),
+        city=fake.city(),
+        password=fake.password(10),
+        bio=fake.text(),
+        interests=random.choices(['selenium', 'playwright', 'cypress', 'appium', 'jest'], k=random.randrange(1, 6))
+    )
