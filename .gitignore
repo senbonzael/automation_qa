@@ -1,0 +1,8 @@
+__pycache__
+.pytest_cache
+_init_.py
+.idea/
+.vscode/
+venv/
+.env
+TRY.py

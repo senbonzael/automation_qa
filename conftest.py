@@ -1,0 +1,24 @@
+import pytest
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from generator.generator import generated_person
+
+
+@pytest.fixture(scope='function')
+def driver():
+    options = Options()
+    # options.add_argument('--headless')
+    options.add_argument('--window-size=1920,1080')
+    options.add_argument('--disable-blink-features=AutomationControlled')
+    
+    driver = webdriver.Chrome(options=options)
+
+    yield driver
+    
+    driver.quit()
+
+@pytest.fixture
+def person():
+    yield generated_person()
+
+
