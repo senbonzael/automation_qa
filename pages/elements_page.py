@@ -66,18 +66,6 @@ class FormsPage(BasePage):
     @property
     def success_message(self):
         return self.element_is_present(self.locators.SUCCESS_MESSAGE)
-    
-
-class RadioPage(BasePage):
-
-    PAGE_URL = '/radio-checkbox'
-    locators = RadioPageLocators()
-
-    def __init__(self, driver):
-        super().__init__(driver)
-
-    def open(self):
-        return super().open(self.PAGE_URL)
 
 
 class MultiSelectPage(BasePage):
@@ -98,16 +86,55 @@ class MultiSelectPage(BasePage):
             self.scroll_to_element(item)
             item.click()
 
-
     def get_selected_frameworks(self):
         item_list = self.elements_are_visible(self.locators.ALL_FRAMEWORKS_LIST)
         selected_frameworks = {item.get_attribute('value') for item in item_list if item.is_selected()}
         return selected_frameworks
 
-
     @property
     def selected_frameworks_output(self):
         return set(self.element_is_visible(self.locators.SELECTED_OUTPUT).text.split(', '))
+    
+
+class RadioPage(BasePage):
+
+    PAGE_URL = '/radio-checkbox'
+    locators = RadioPageLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return super().open(self.PAGE_URL)
+
+    # def is_button_selected(self, locator):
+    #     return self.element_is_present(locator).is_selected()
+
+    def click_radiobutton(self, scenario, option):
+        self.element_is_clickable(self.locators.radiobutton(scenario, option)).click()
+
+    def select_checkbox(self, scenario):
+        self.element_is_clickable(self.locators.checkbox(scenario)).click()
+
+    def all_scenario_buttons(self, scenario):
+        return self.elements_are_present(self.locators.all_scenario_radios(scenario))
+    
+    def selected_radiobuttons(self, scenario):
+        radiobuttons = self.all_scenario_buttons(scenario)
+        selected = [option for option in radiobuttons if option.is_selected()]
+        return(selected)
+    
+    def selected_radiobutton_value(self, scenario):
+        if len(self.selected_radiobuttons(scenario)) > 1:
+            raise AssertionError('More than one radiobuttons selected')
+        button = self.selected_radiobuttons(scenario)[0]
+        return(button.get_attribute('value'))
+
+        
+
+
 
 
     
+
+        

@@ -7,6 +7,7 @@ class TestElements:
         
         def test_fill_the_form(self, driver, person):
             forms_page = FormsPage(driver)
+            
             forms_page.open()
             forms_page.fill_all_fields(person)
             forms_page.submit()
@@ -14,11 +15,6 @@ class TestElements:
                 'No success message after submitting fullfilled form'
 
 
-    # class TestRadio:
-    #     def test_selecting_radio_deselects_previous(self, driver):
-    #         radio_page = RadioPage(driver)
-    #         radio_page.open()
-            
     class TestMultiSelect:
         def test_selected_checkboxes_output(self, driver):
             multiselect_page = MultiSelectPage(driver)
@@ -30,3 +26,10 @@ class TestElements:
 
             assert expected_result == actual_result,\
                 'Selected checkboxes haven\'t been printed in output message'
+
+
+    class TestRadio:
+        def test_selecting_radio_deselects_previous(self, driver):
+            radio_page = RadioPage(driver)
+            radio_page.open()
+
