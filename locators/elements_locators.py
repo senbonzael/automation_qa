@@ -57,3 +57,33 @@ class FormsPageLocators:
     PASSWORD_ERROR = (By.CSS_SELECTOR, '[data-testid="error-password"]')
     CONFIRM_PASSWORD_ERROR = (By.CSS_SELECTOR, '[data-testid="error-confirm-password"]')
     AGREE_CHECKBOX_ERROR = (By.CSS_SELECTOR, '[data-testid="error-terms"]')
+
+class RadioPageLocators:
+
+    # Scenario 1
+    YES_RADIO_1 = (By.CSS_SELECTOR, '[data-testid="radio-yes-1"]')
+    NO_RADIO_1 = (By.CSS_SELECTOR, '[data-testid="radio-no-1"]')
+    # Scenario 2
+    YES_RADIO_2 = (By.CSS_SELECTOR, '[data-testid="radio-yes-2"]')
+    NO_RADIO_2 = (By.CSS_SELECTOR, '[data-testid="radio-no-2"]')
+    # Scenario 3
+    YES_RADIO_3 = (By.CSS_SELECTOR, '[data-testid="radio-yes-3"]')
+    NO_RADIO_3 = (By.CSS_SELECTOR, '[data-testid="radio-no-3"]')
+    # Scenario 4
+    FOO_RADIO_4 = (By.CSS_SELECTOR, '[data-testid="radio-foo"]')
+    BAR_RADIO_4 = (By.CSS_SELECTOR, '[data-testid="radio-bar"]')
+    # Scenario 5
+    GOING_RADIO_5 = (By.CSS_SELECTOR, '[data-testid="radio-going"]')
+    NOT_GOING_RADIO_5 = (By.CSS_SELECTOR, '[data-testid="radio-not-going"]')
+    MAYBE_RADIO_5 = (By.CSS_SELECTOR, '[data-testid="radio-maybe"]')
+    # Scenario 6
+    REMEMBER_ME_CHECKBOX = (By.CSS_SELECTOR, '[data-testid="checkbox-remember-me"]')
+    # Scenario 7
+    AGREE_CHECKBOX = (By.CSS_SELECTOR, '[data-testid="checkbox-terms"]')
+
+
+class MultiSelectLocators:
+
+    # Senario 4
+    ALL_FRAMEWORKS_LIST = (By.CSS_SELECTOR, '[data-testid="tech-checkbox-group"] input')
+    SELECTED_OUTPUT = (By.CSS_SELECTOR, '[data-testid="tech-selected-output"] span')

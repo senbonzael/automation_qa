@@ -1,5 +1,5 @@
 from pages.base_page import BasePage
-from locators.elements_locators import FormsPageLocators
+from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators
 import random
 
 
@@ -66,3 +66,48 @@ class FormsPage(BasePage):
     @property
     def success_message(self):
         return self.element_is_present(self.locators.SUCCESS_MESSAGE)
+    
+
+class RadioPage(BasePage):
+
+    PAGE_URL = '/radio-checkbox'
+    locators = RadioPageLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return super().open(self.PAGE_URL)
+
+
+class MultiSelectPage(BasePage):
+
+    PAGE_URL = '/multi-select'
+    locators = MultiSelectLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return super().open(self.PAGE_URL)
+    
+    def select_random_frameworks(self):
+        item_list = self.elements_are_visible(self.locators.ALL_FRAMEWORKS_LIST)
+        items_to_select = random.sample(item_list, random.randint(1, len(item_list)))
+        for item in items_to_select:
+            self.scroll_to_element(item)
+            item.click()
+
+
+    def get_selected_frameworks(self):
+        item_list = self.elements_are_visible(self.locators.ALL_FRAMEWORKS_LIST)
+        selected_frameworks = {item.get_attribute('value') for item in item_list if item.is_selected()}
+        return selected_frameworks
+
+
+    @property
+    def selected_frameworks_output(self):
+        return set(self.element_is_visible(self.locators.SELECTED_OUTPUT).text.split(', '))
+
+
+    

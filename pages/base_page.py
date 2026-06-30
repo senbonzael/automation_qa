@@ -45,9 +45,22 @@ class BasePage:
             EC.invisibility_of_element_located(locator)
         )
     
-    def scroll_to_element(self, locator):
+    def element_is_selected(self, locator, timeout=TIMEOUT):
+        return wait(self.driver, timeout).until(
+            EC.element_located_to_be_selected(locator)
+        )
+    
+    def element_is_not_selected(self, locator, timeout=TIMEOUT):
+        return wait(self.driver, timeout).until_not(
+            EC.element_located_to_be_selected(locator)
+        )
+    
+    def scroll_to_element_located(self, locator):
         element = self.element_is_present(locator)
-        self.driver.execute_script("arguments[0].scrollIntoView()", element)
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+    
+    def scroll_to_element(self, element):
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
     
     def dropdown(self, dropdown_locator):
         """
