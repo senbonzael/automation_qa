@@ -16,6 +16,7 @@ class BasePage:
         self.driver.get(self.BASE_URL + url)
     
     def element_is_visible(self, locator, timeout=TIMEOUT):
+        self.scroll_to_element_located(locator)
         return wait(self.driver, timeout).until(
             EC.visibility_of_element_located(locator)
         )
@@ -26,6 +27,7 @@ class BasePage:
         )
     
     def element_is_clickable(self, locator, timeout=TIMEOUT):
+        self.scroll_to_element_located(locator)
         return wait(self.driver, timeout).until(
             EC.element_to_be_clickable(locator)
         )

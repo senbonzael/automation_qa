@@ -1,5 +1,7 @@
 from pages.elements_page import FormsPage, RadioPage, MultiSelectPage
 from time import sleep
+import pytest
+from scenarios import RADIO_SCENARIOS
 
 class TestElements:
     
@@ -29,7 +31,16 @@ class TestElements:
 
 
     class TestRadio:
-        def test_selecting_radio_deselects_previous(self, driver):
+        
+        @pytest.mark.parametrize('scenarios', RADIO_SCENARIOS)
+        def test_selecting_radio_deselects_previous(self, driver, scenarios):
+            
+            scenario_id, first_option, second_option = scenarios
+            
             radio_page = RadioPage(driver)
             radio_page.open()
 
+            radio_page.click_radiobutton(scenario_id, first_option)
+            assert radio_page.selected_option(scenario_id)==first_option
+            radio_page.click_radiobutton(scenario_id, second_option)
+            assert radio_page.selected_option(scenario_id)==second_option

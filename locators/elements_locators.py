@@ -71,20 +71,25 @@ class RadioPageLocators:
     
     @staticmethod
     def checkbox(scenario):
-        return (By.CSS_SELECTOR, f'[data-testid="checkbox-{'remember-me' if scenario==6 else 'terms'}"]')
-    
+        if scenario in (6, 7):
+            return (By.CSS_SELECTOR, f'[data-testid="checkbox-{'remember-me' if scenario==6 else 'terms'}"]')
+        raise ValueError(f"Scenario {scenario} does not contain checkbox")
+
     @staticmethod
     def radiobutton(scenario, value:str):
         value = value.replace(' ','-').lower()
 
-        if scenario in (1, 2, 3):
+        if scenario in (1, 2):
             return (By.CSS_SELECTOR, f'[data-testid="radio-{value}-{scenario}"]')
+        if scenario == 3:
+            return (By.CSS_SELECTOR, f'[data-testid="radio-bug-{value}"]')
         if scenario in (4, 5):
             return (By.CSS_SELECTOR, f'[data-testid="radio-{value}"]')
-        
-        raise ValueError(f"Scenario {scenario} does not contain radio buttons")
+        raise ValueError(f"Scenario {scenario} does not contain radiobuttons")
             
     @staticmethod
     def all_scenario_radios(scenario):
-        return (By.XPATH, f"(//*[@class = 'space-y-2'])[{scenario}]//input")
+        if scenario in range(1, 6):
+            return (By.XPATH, f"(//*[@class = 'space-y-2'])[{scenario}]//input")
+        raise ValueError(f"Scenario {scenario} does not contain radiobuttons")
 

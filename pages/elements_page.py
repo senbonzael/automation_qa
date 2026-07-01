@@ -40,7 +40,7 @@ class FormsPage(BasePage):
 
     def choose_interests(self, person):
         for interest in person.interests:
-            self.element_is_clickable(self.locators.interests_checkbox(interest)).click()
+            self.element_is_visible(self.locators.interests_checkbox(interest)).click()
 
     def fill_all_required_fields(self, person):
         self.element_is_visible(self.locators.FIRST_NAME).send_keys(person.first_name)
@@ -48,12 +48,12 @@ class FormsPage(BasePage):
         self.element_is_visible(self.locators.EMAIL).send_keys(person.email)
         self.element_is_visible(self.locators.PHONE).send_keys(person.phone)
         self.element_is_visible(self.locators.DATE_OF_BIRTH).send_keys(person.date_of_birth)
-        self.element_is_clickable(self.locators.gender_radiobutton(person.gender)).click()
+        self.element_is_visible(self.locators.gender_radiobutton(person.gender)).click()
         self.choose_country(person.country)
         self.element_is_visible(self.locators.CITY).send_keys(person.city)
         self.element_is_visible(self.locators.PASSWORD).send_keys(person.password)
         self.element_is_visible(self.locators.CONFIRM_PASSWORD).send_keys(person.password)
-        self.element_is_clickable(self.locators.AGREE_CHECKBOX).click()
+        self.element_is_visible(self.locators.AGREE_CHECKBOX).click()
 
     def fill_not_required_fields(self, person):
         self.element_is_visible(self.locators.ABOUT_YOU).send_keys(person.bio)
@@ -107,34 +107,26 @@ class RadioPage(BasePage):
     def open(self):
         return super().open(self.PAGE_URL)
 
-    # def is_button_selected(self, locator):
-    #     return self.element_is_present(locator).is_selected()
-
     def click_radiobutton(self, scenario, option):
-        self.element_is_clickable(self.locators.radiobutton(scenario, option)).click()
+        self.element_is_visible(self.locators.radiobutton(scenario, option)).click()
 
-    def select_checkbox(self, scenario):
-        self.element_is_clickable(self.locators.checkbox(scenario)).click()
+    def click_checkbox(self, scenario):
+        self.element_is_visible(self.locators.checkbox(scenario)).click()
 
-    def all_scenario_buttons(self, scenario):
+    def all_scenario_radiobuttons(self, scenario):
         return self.elements_are_present(self.locators.all_scenario_radios(scenario))
     
     def selected_radiobuttons(self, scenario):
-        radiobuttons = self.all_scenario_buttons(scenario)
-        selected = [option for option in radiobuttons if option.is_selected()]
-        return(selected)
+        radiobuttons = self.all_scenario_radiobuttons(scenario)
+        selected = [option.get_attribute('value')
+                    for option in radiobuttons
+                    if option.is_selected()]
+        return selected
     
-    def selected_radiobutton_value(self, scenario):
-        if len(self.selected_radiobuttons(scenario)) > 1:
+    def selected_option(self, scenario):
+        selected = self.selected_radiobuttons(scenario)
+        if len(selected) > 1:
             raise AssertionError('More than one radiobuttons selected')
-        button = self.selected_radiobuttons(scenario)[0]
-        return(button.get_attribute('value'))
+        return selected[0] if selected else None
+   
 
-        
-
-
-
-
-    
-
-        
