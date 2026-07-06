@@ -1,5 +1,6 @@
 from pages.base_page import BasePage
-from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators
+from components.table import Table
+from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, WebTablePageLocators
 import random
 
 
@@ -12,7 +13,7 @@ class FormsPage(BasePage):
         super().__init__(driver)
     
     def open(self):
-        super().open(self.PAGE_URL)
+        return super().open(self.PAGE_URL)
 
     def submit(self):
         self.element_is_clickable(self.locators.SUBMIT_BUTTON).click()
@@ -129,4 +130,71 @@ class RadioPage(BasePage):
             raise AssertionError('More than one radiobuttons selected')
         return selected[0] if selected else None
    
+
+class WebTablePage(BasePage):
+
+    locators = WebTablePageLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return self.driver.get('https://letcode.in/table/')
+    
+    def get_table(self, table_num):
+        tables = self.locators.TABLES
+        if table_num in tables.keys():
+            return Table(self.element_is_present(tables[table_num]))
+        raise IndexError(f"There's no table №{table_num}")
+
+    def click_header_to_sort(self, col_num):
+        header = self.element_is_present(self.locators.TABLE_SORTABLE).find_elements(*self.locators.HEADERS)[col_num-1]
+        self.element_is_clickable(header).click()
+
+    def get_checkbox_in_cell(self, cell):
+        return self.element_is_clickable(cell.find_element(*self.locators.CHECKBOX))
+
+
+
+        
+
+    
+
+
+
+        
+
+
+
+
+
+    # посчитать столбцы !
+    # посчитать строки !
+    # получить хэдеры !
+    # получить содержимое клетки
+    # получить номер строки по содержимому
+    # по заголовку получить все значения в таблице
+
+
+
+    # получить все цены и проверить сумму:
+        # посчитать строки
+        # по заголовку получить все цены
+        # получить сумму из футера
+        # сложить все цены 
+        # проверить, что сумма совпадает со значением в таблице
+
+    # по имени получить строку и проставить в другом столбце галочку    
+        # найти номер строки с именем радж
+        # получить клетку с чекбоксом
+        # кликнуть чекбокс
+        # проверить, что он кликнут
+
+    
+    # проверить сортировку каждой колонки
+        # получить список хэдеров
+        # пройтись по каждому хэдеру и получить список значений
+        # кликнуть на хэдер
+        # снова получить списки значений
+        # отсортировать и сравнить списки
 

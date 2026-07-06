@@ -93,3 +93,23 @@ class RadioPageLocators:
             return (By.XPATH, f"(//*[@class = 'space-y-2'])[{scenario}]//input")
         raise ValueError(f"Scenario {scenario} does not contain radiobuttons")
 
+
+class WebTablePageLocators:
+
+    TABLE_SHOPPING = (By.ID, 'shopping')
+    TABLE_HANDLE = (By.ID, 'simpletable')
+    TABLE_SORTABLE = (By.XPATH, '(//table)[3]')
+
+    TABLES = {
+        1:TABLE_SHOPPING,
+        2:TABLE_HANDLE,
+        3:TABLE_SORTABLE,
+    }
+
+    HEADERS = (By.XPATH, './/thead//th')
+    ROWS = (By.XPATH, './/tbody//tr')
+    CELLS = (By.XPATH, './/td')
+    FOOTERS = (By.XPATH, './/tfoot//td')
+
+    CHECKBOX = (By.XPATH, './/input')
+
