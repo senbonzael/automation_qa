@@ -16,6 +16,13 @@ class BasePage:
 
     def open(self, url:str) -> None:
         self.driver.get(self.BASE_URL + url)
+
+    def go_back(self):
+        self.driver.back()
+
+    @property
+    def url(self):
+        return self.driver.current_url
     
     def element_is_visible(self, locator:tuple, timeout:int=TIMEOUT) -> WebElement:
         self.scroll_to_element(locator)

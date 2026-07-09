@@ -1,6 +1,7 @@
 from pages.base_page import BasePage
 from components.table import Table
-from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, WebTablePageLocators
+from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, WebTablePageLocators, ButtonsPageLocators
+from selenium.webdriver.support.color import Color
 import random
 
 
@@ -197,4 +198,46 @@ class WebTablePage(BasePage):
         # кликнуть на хэдер
         # снова получить списки значений
         # отсортировать и сравнить списки
+
+
+class ButtonsPage(BasePage):
+
+    locators = ButtonsPageLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return self.driver.get('https://letcode.in/button/')
+    
+    def click_home_button(self):
+        return self.element_is_clickable(self.locators.HOME_BUTTON).click()
+
+    @property
+    def location_button_x_and_y(self):
+        return self.element_is_present(self.locators.LOCATION_BUTTON).location
+
+    @property
+    def color_button_rgb(self):
+        rgba = self.element_is_present(self.locators.COLOR_BUTTON).value_of_css_property('background-color')
+        return Color.from_string(rgba).rgb
+
+    @property
+    def tall_fat_button_size(self):
+        button = self.element_is_present(self.locators.SIZE_BUTTON)
+        return button.size
+
+    @property
+    def disabled_button_is_disabled(self):
+        return self.element_is_present(self.locators.DISABLED_BUTTON)
+
+    def click_and_hold_button(self):
+        button = self.element_is_present(self.locators.HOLD_BUTTON)
+        self.action.move_to_element(button).click_and_hold().pause(2).release().perform()
+
+    @property
+    def hold_button_text(self):
+        text_element = self.element_is_present(self.locators.HOLD_BUTTON).find_element(*self.locators.HOLD_TEXT)
+        return text_element.text
+    
 

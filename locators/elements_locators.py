@@ -113,3 +113,15 @@ class WebTablePageLocators:
 
     CHECKBOX = (By.XPATH, './/input')
 
+
+class ButtonsPageLocators:
+
+    HOME_BUTTON = (By.ID, 'home')
+    LOCATION_BUTTON = (By.ID, 'position')
+    COLOR_BUTTON = (By.ID, 'color')
+    SIZE_BUTTON = (By.ID, 'property')
+    DISABLED_BUTTON = (By.CSS_SELECTOR, 'button[title="Disabled button"]')
+    HOLD_BUTTON = (By.XPATH, '//h2/ancestor::button')
+    HOLD_TEXT = (By.XPATH, './/h2')
+
+

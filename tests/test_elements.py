@@ -1,4 +1,4 @@
-from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, WebTablePage
+from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, WebTablePage, ButtonsPage
 from time import sleep
 import pytest
 from scenarios import RADIO_SCENARIOS
@@ -47,6 +47,8 @@ class TestElements:
 
 
     class TestWebTable:
+        # ПЕРЕПИСАТЬ МЕТОДЫ
+        # xpath .//ancestor:: - найти родительский элемент
 
         def test_total_price(self, driver):
             table_page = WebTablePage(driver)
@@ -90,3 +92,63 @@ class TestElements:
             
             assert after_reverse_sorting == sorted(before_sorting, reverse=True), f'Reverse sorting by {header} not working well'
 
+
+    class TestButtons:
+
+
+        def test_click_home_button_and_come_back(self, driver):
+            page = ButtonsPage(driver)
+            page.open()
+            start_url = page.url
+            page.click_home_button()
+            home_page_url = page.url
+            page.go_back()
+            new_url = page.url
+            assert home_page_url == 'https://letcode.in/' , 'Browser didn\'t go to Home page'
+            assert start_url == new_url, 'Browser didn\'t come back to Buttons page'
+             
+
+        def test_button_position(self, driver):
+            required_x = 310
+            required_y = 350
+
+            page = ButtonsPage(driver)
+            page.open()
+            position = page.location_button_x_and_y
+            assert position['x'] == required_x, 'Incorrect button X possition'
+            assert position['y'] == required_y, 'Incorrect button Y possition'      
+            
+
+        def test_button_color(self, driver):
+            required_button_color = 'rgb(13, 148, 136)'
+
+            page = ButtonsPage(driver)
+            page.open()
+            assert page.color_button_rgb == required_button_color, 'Incorrect button color'
+            
+
+        def test_button_size(self, driver):
+            required_button_height = 48
+            required_button_width = 173
+
+            page = ButtonsPage(driver)
+            page.open()
+            size = page.tall_fat_button_size
+            assert size['height'] == required_button_height, 'Incorrect button height'
+            assert size['width'] == required_button_width, 'Incorrect button width'
+
+            
+        def test_button_is_disabled(self, driver):
+            page = ButtonsPage(driver)
+            page.open()
+            assert page.disabled_button_is_disabled, 'Disabled button is enabled'
+
+            
+        def test_button_has_been_long_pressed(self, driver):
+            page = ButtonsPage(driver)
+            page.open()
+            page.click_and_hold_button()
+            assert page.hold_button_text == 'Button has been long pressed', 'Button hasn\'t been pressed'
+
+
+   
