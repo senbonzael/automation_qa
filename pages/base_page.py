@@ -5,6 +5,7 @@ from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.select import Select
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.chrome.webdriver import WebDriver
+from selenium.common.exceptions import InvalidSwitchToTargetException
 
 class BasePage:
 
@@ -80,3 +81,19 @@ class BasePage:
         """
         select = self.element_is_clickable(dropdown_locator)
         return Select(select)
+    
+    def click_and_switch_to_new_tab(self, element: WebElement|tuple, timeout:int=TIMEOUT) -> str:
+        tabs_before_click = self.driver.window_handles
+        self.element_is_clickable(element).click()
+
+        wait(self.driver, timeout).until(EC.new_window_is_opened(tabs_before_click))
+        tabs_after_click = self.driver.window_handles
+        difference = set(tabs_after_click)-set(tabs_before_click)
+
+        if len(difference)>1:
+            raise InvalidSwitchToTargetException('There were more than 1 new tabs opened')
+
+        new_tab = list(difference)[0]
+        self.driver.switch_to.window(new_tab)
+
+        return new_tab

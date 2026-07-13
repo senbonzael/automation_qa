@@ -125,3 +125,17 @@ class ButtonsPageLocators:
     HOLD_TEXT = (By.XPATH, './/h2')
 
 
+class LinksPageLocators:
+
+    # scenario 2
+    SELENIUM_COURSE_LINK = (By.CSS_SELECTOR, '[data-testid="link-external-course"]')
+
+    # scenario 3
+    BROKEN_LINK = (By.CSS_SELECTOR, '[data-testid="link-broken-same"]')
+
+    # scenario 7 
+    @staticmethod
+    def status_code_button(status_code):
+        return (By.XPATH, f'//button[contains(text(),{status_code})]')
+
+    API_STATUS_CODE = (By.CSS_SELECTOR, '[data-testid="result-s07"]')

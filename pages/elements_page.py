@@ -1,7 +1,10 @@
 from pages.base_page import BasePage
 from components.table import Table
-from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, WebTablePageLocators, ButtonsPageLocators
+from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators
 from selenium.webdriver.support.color import Color
+import requests
+
+
 import random
 
 
@@ -240,4 +243,41 @@ class ButtonsPage(BasePage):
         text_element = self.element_is_present(self.locators.HOLD_BUTTON).find_element(*self.locators.HOLD_TEXT)
         return text_element.text
     
+
+class LinksPage(BasePage):
+
+    PAGE_URL = '/links'
+    locators = LinksPageLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return super().open(self.PAGE_URL)
+    
+    def open_selenium_course_link(self) -> str:
+        selenium_course_link = self.element_is_present(self.locators.SELENIUM_COURSE_LINK)
+        link_href = selenium_course_link.get_attribute('href')
+        self.click_and_switch_to_new_tab(selenium_course_link)
+        return link_href
+    
+    def click_status_code_button(self, status_code):
+        button = self.element_is_clickable(self.locators.status_code_button(status_code))
+        button.click()
+        return button
+    
+    @property
+    def status_message(self):
+        message = self.element_is_visible(self.locators.API_STATUS_CODE).text.strip(')').replace('Status Code: ', '').split(' (')
+        status = {
+            'code': message[0],
+            'text': message[1]
+        }
+        return status
+        
+    def get_broken_link_status_code(self):
+        link = self.element_is_present(self.locators.BROKEN_LINK)
+        link_href = link.get_attribute('href')
+        
+        return requests.get(link_href).status_code
 
