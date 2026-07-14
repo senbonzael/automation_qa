@@ -161,10 +161,11 @@ class TestElements:
             current_url = link_page.url
             assert link_url == current_url, "Link url doesn\'t match actual url after opening it"
 
-        def test_status_code_button(self, driver):
+        @pytest.mark.parametrize('status_code', ( 201, 204, 301, 400, 401, 403, 404))
+        def test_status_code_button(self, driver, status_code):
             link_page = LinksPage(driver)
             link_page.open()
-            button = link_page.click_status_code_button(204)
+            button = link_page.click_status_code_button(status_code)
             status = link_page.status_message
 
             assert status['code'] in button.text, "Incorrect status message code"
