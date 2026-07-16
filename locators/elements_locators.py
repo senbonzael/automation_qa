@@ -139,3 +139,12 @@ class LinksPageLocators:
         return (By.XPATH, f'//button[contains(text(),{status_code})]')
 
     API_STATUS_CODE = (By.CSS_SELECTOR, '[data-testid="result-s07"]')
+
+
+class UploadPageLocators:
+
+    # scenario 1
+    SINGLE_FILE_UPLOAD = (By.CSS_SELECTOR, '[data-testid="fu-single-input"]')
+    SINGLE_FILE_UPLOAD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
+
+    

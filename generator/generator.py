@@ -1,5 +1,6 @@
 from data.data import Person
 from faker import Faker
+from config import TEST_FILES
 import random
 
 fake = Faker(['en_US'])
@@ -21,3 +22,11 @@ def generated_person():
         bio=fake.text(),
         interests=random.choices(['selenium', 'playwright', 'cypress', 'appium', 'jest'], k=random.randrange(1, 6))
     )
+
+def generated_file_info():
+    name = fake.file_name(extension='txt')
+    path = TEST_FILES / name
+    text = fake.text()
+
+    return path, text 
+

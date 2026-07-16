@@ -1,4 +1,4 @@
-from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, WebTablePage, ButtonsPage, LinksPage
+from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, WebTablePage, ButtonsPage, LinksPage, UploadPage
 from time import sleep
 import pytest
 from scenarios import RADIO_SCENARIOS
@@ -179,4 +179,14 @@ class TestElements:
             assert status_code == 500, "Incorrect broken link status code"
 
 
+    class TestUpload:
+
+        def test_upload_single_file(self, driver, test_file_txt):
+            upload_page = UploadPage(driver)
+            upload_page.open()
+
+            file = upload_page.upload_single_file(test_file_txt)
+            result = upload_page.single_file_upload_result
+
+            assert file in result, 'Uploaded file was not displayed at result area'
 

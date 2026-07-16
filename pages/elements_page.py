@@ -1,11 +1,10 @@
 from pages.base_page import BasePage
 from components.table import Table
-from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators
+from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators
 from selenium.webdriver.support.color import Color
 import requests
-
-
 import random
+from pathlib import Path
 
 
 class FormsPage(BasePage):
@@ -281,3 +280,23 @@ class LinksPage(BasePage):
         
         return requests.get(link_href).status_code
 
+
+class UploadPage(BasePage):
+
+    PAGE_URL = '/file-upload'
+    locators = UploadPageLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return super().open(self.PAGE_URL)
+
+    def upload_single_file(self, path: Path):
+        input_button = self.element_is_present(self.locators.SINGLE_FILE_UPLOAD)
+        input_button.send_keys(str(path))
+        return path.name
+
+    @property
+    def single_file_upload_result(self):
+        return self.element_is_visible(self.locators.SINGLE_FILE_UPLOAD_RESULT).text
