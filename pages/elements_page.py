@@ -312,13 +312,10 @@ class UploadPage(BasePage):
 
     @property
     def multiple_files_upload_result(self):
-        return self.element_is_visible(self.locators.MULTIPLE_FILES_UPLOAD_RESULT).text
-
-    @property
-    def multiple_upload_count(self):
-        try:
-            return int(self.multiple_files_upload_result.split(' ')[0])
-        except:
-            raise ValueError('Couldn\'t find upload count')
+        result_text = self.element_is_visible(self.locators.MULTIPLE_FILES_UPLOAD_RESULT).text
+        try:    
+            return result_text, int(result_text.split()[0])
+        except (ValueError, IndexError):
+            raise ValueError('Couldn\'t find upload count in result text')
 
 

@@ -197,10 +197,9 @@ class TestElements:
             upload_page.open()
             
             files = upload_page.upload_multiple_files(TEST_FILES)
-            result = upload_page.multiple_files_upload_result
-
-            assert all(file in result for file in files), 'Uploaded files were not displayed at result area'
-            assert len(files) == upload_page.multiple_upload_count, 'Incorrect uploaded files count at result area'
+            result_text, files_count = upload_page.multiple_files_upload_result
+            assert all(file in result_text for file in files), 'Uploaded files were not displayed at result area'
+            assert len(files) == files_count, 'Incorrect uploaded files count at result area'
         
 
 
