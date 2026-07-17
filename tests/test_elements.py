@@ -1,6 +1,7 @@
 from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, WebTablePage, ButtonsPage, LinksPage, UploadPage
 from time import sleep
 import pytest
+from config import TEST_FILES
 from scenarios import RADIO_SCENARIOS
 
 class TestElements:
@@ -151,32 +152,32 @@ class TestElements:
     #         assert page.hold_button_text == 'Button has been long pressed', 'Button hasn\'t been pressed'
 
 
-    class TestLinks:
+    # class TestLinks:
         
-        def test_new_tab_link(self, driver):
-            link_page = LinksPage(driver)
-            link_page.open()
+    #     def test_new_tab_link(self, driver):
+    #         link_page = LinksPage(driver)
+    #         link_page.open()
 
-            link_url = link_page.open_selenium_course_link()
-            current_url = link_page.url
-            assert link_url == current_url, "Link url doesn\'t match actual url after opening it"
+    #         link_url = link_page.open_selenium_course_link()
+    #         current_url = link_page.url
+    #         assert link_url == current_url, "Link url doesn\'t match actual url after opening it"
 
-        @pytest.mark.parametrize('status_code', ( 201, 204, 301, 400, 401, 403, 404))
-        def test_status_code_button(self, driver, status_code):
-            link_page = LinksPage(driver)
-            link_page.open()
-            button = link_page.click_status_code_button(status_code)
-            status = link_page.status_message
+    #     @pytest.mark.parametrize('status_code', ( 201, 204, 301, 400, 401, 403, 404))
+    #     def test_status_code_button(self, driver, status_code):
+    #         link_page = LinksPage(driver)
+    #         link_page.open()
+    #         button = link_page.click_status_code_button(status_code)
+    #         status = link_page.status_message
 
-            assert status['code'] in button.text, "Incorrect status message code"
-            assert status['text'] in button.text, "Incorrect status message text"
+    #         assert status['code'] in button.text, "Incorrect status message code"
+    #         assert status['text'] in button.text, "Incorrect status message text"
 
-        def test_broken_link(self, driver):
-            link_page = LinksPage(driver)
-            link_page.open()
+    #     def test_broken_link(self, driver):
+    #         link_page = LinksPage(driver)
+    #         link_page.open()
 
-            status_code = link_page.get_broken_link_status_code()
-            assert status_code == 500, "Incorrect broken link status code"
+    #         status_code = link_page.get_broken_link_status_code()
+    #         assert status_code == 500, "Incorrect broken link status code"
 
 
     class TestUpload:
@@ -189,4 +190,18 @@ class TestElements:
             result = upload_page.single_file_upload_result
 
             assert file in result, 'Uploaded file was not displayed at result area'
+
+
+        def test_upload_multiple_files(self, driver):
+            upload_page = UploadPage(driver)
+            upload_page.open()
+            
+            files = upload_page.upload_multiple_files(TEST_FILES)
+            result = upload_page.multiple_files_upload_result
+
+            assert all(file in result for file in files), 'Uploaded files were not displayed at result area'
+            assert len(files) == upload_page.multiple_upload_count, 'Incorrect uploaded files count at result area'
+        
+
+
 

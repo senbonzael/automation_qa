@@ -300,3 +300,25 @@ class UploadPage(BasePage):
     @property
     def single_file_upload_result(self):
         return self.element_is_visible(self.locators.SINGLE_FILE_UPLOAD_RESULT).text
+
+    def upload_multiple_files(self, test_files_folder: Path):
+        files = list(test_files_folder.iterdir())
+        file_paths = '\n'.join(str(file) for file in files)
+        file_names = [file.name for file in files]
+
+        input_button = self.element_is_present(self.locators.MULTIPLE_FILES_UPLOAD)
+        input_button.send_keys(file_paths)
+        return file_names
+
+    @property
+    def multiple_files_upload_result(self):
+        return self.element_is_visible(self.locators.MULTIPLE_FILES_UPLOAD_RESULT).text
+
+    @property
+    def multiple_upload_count(self):
+        try:
+            return int(self.multiple_files_upload_result.split(' ')[0])
+        except:
+            raise ValueError('Couldn\'t find upload count')
+
+

@@ -147,4 +147,6 @@ class UploadPageLocators:
     SINGLE_FILE_UPLOAD = (By.CSS_SELECTOR, '[data-testid="fu-single-input"]')
     SINGLE_FILE_UPLOAD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
 
-    
+    # scenario 2
+    MULTIPLE_FILES_UPLOAD = (By.CSS_SELECTOR, '[data-testid="fu-multi-input"]')
+    MULTIPLE_FILES_UPLOAD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s02"]')
