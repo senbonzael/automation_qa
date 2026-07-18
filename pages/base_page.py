@@ -25,46 +25,57 @@ class BasePage:
     def url(self):
         return self.driver.current_url
     
-    def element_is_visible(self, locator:tuple, timeout:int=TIMEOUT) -> WebElement:
-        self.scroll_to_element(locator)
+    def element_is_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
-            EC.visibility_of_element_located(locator)
+            EC.visibility_of_element_located(locator),
+            error_message
         )
     
-    def elements_are_visible(self, locator:tuple, timeout:int=TIMEOUT) -> WebElement:
+    def elements_are_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
-            EC.visibility_of_all_elements_located(locator)
+            EC.visibility_of_all_elements_located(locator),
+            error_message
         )
     
-    def element_is_clickable(self, element: WebElement|tuple, timeout:int=TIMEOUT) -> WebElement:                
-        self.scroll_to_element(element)
+    def element_is_clickable(self, element: WebElement|tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:                
         return wait(self.driver, timeout).until(
-            EC.element_to_be_clickable(element)
+            EC.element_to_be_clickable(element),
+            error_message
         )
     
-    def element_is_present(self, locator:tuple, timeout:int=TIMEOUT) -> WebElement:
+    def element_is_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
-            EC.presence_of_element_located(locator)
+            EC.presence_of_element_located(locator),
+            error_message
         )
     
-    def elements_are_present(self, locator:tuple, timeout:int=TIMEOUT) -> list[WebElement]:
+    def elements_are_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> list[WebElement]:
         return wait(self.driver, timeout).until(
-            EC.presence_of_all_elements_located(locator)
+            EC.presence_of_all_elements_located(locator),
+            error_message
         )
     
-    def element_is_not_visible(self, locator:tuple, timeout:int=TIMEOUT) -> WebElement:
+    def element_is_not_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
-            EC.invisibility_of_element_located(locator)
+            EC.invisibility_of_element_located(locator),
+            error_message
         )
     
-    def element_is_selected(self, locator:tuple, timeout:int=TIMEOUT) -> WebElement:
+    def element_is_selected(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
-            EC.element_located_to_be_selected(locator)
+            EC.element_located_to_be_selected(locator),
+            error_message
         )
     
-    def element_is_not_selected(self, locator:tuple, timeout:int=TIMEOUT) -> WebElement:
+    def element_is_not_selected(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until_not(
-            EC.element_located_to_be_selected(locator)
+            EC.element_located_to_be_selected(locator),
+            error_message
+        )
+    
+    def element_contents_text(self, target_text, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> bool:
+        return wait(self.driver, timeout).until(
+            EC.text_to_be_present_in_element(locator, target_text),
         )
     
     def scroll_to_element(self, element: WebElement|tuple) -> None:   

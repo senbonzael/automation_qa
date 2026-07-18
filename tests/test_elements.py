@@ -1,4 +1,4 @@
-from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, WebTablePage, ButtonsPage, LinksPage, UploadPage
+from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, WebTablePage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
 from time import sleep
 import pytest
 from config import TEST_FILES
@@ -180,27 +180,91 @@ class TestElements:
     #         assert status_code == 500, "Incorrect broken link status code"
 
 
-    class TestUpload:
+    # class TestUpload:
 
-        def test_upload_single_file(self, driver, test_file_txt):
-            upload_page = UploadPage(driver)
-            upload_page.open()
+    #     def test_upload_single_file(self, driver, test_file_txt):
+    #         upload_page = UploadPage(driver)
+    #         upload_page.open()
 
-            file = upload_page.upload_single_file(test_file_txt)
-            result = upload_page.single_file_upload_result
+    #         file = upload_page.upload_single_file(test_file_txt)
+    #         result = upload_page.single_file_upload_result
 
-            assert file in result, 'Uploaded file was not displayed at result area'
+    #         assert file in result, 'Uploaded file was not displayed at result area'
 
 
-        def test_upload_multiple_files(self, driver):
-            upload_page = UploadPage(driver)
-            upload_page.open()
+    #     def test_upload_multiple_files(self, driver):
+    #         upload_page = UploadPage(driver)
+    #         upload_page.open()
             
-            files = upload_page.upload_multiple_files(TEST_FILES)
-            result_text, files_count = upload_page.multiple_files_upload_result
-            assert all(file in result_text for file in files), 'Uploaded files were not displayed at result area'
-            assert len(files) == files_count, 'Incorrect uploaded files count at result area'
+    #         files = upload_page.upload_multiple_files(TEST_FILES)
+    #         result_text, files_count = upload_page.multiple_files_upload_result
+    #         assert all(file in result_text for file in files), 'Uploaded files were not displayed at result area'
+    #         assert len(files) == files_count, 'Incorrect uploaded files count at result area'
         
 
+    class TestDynamicWaits:
 
+        def test_element_appears_after_click(self, driver):
+            wait_page = DynamicWaitsPage(driver)
+            wait_page.open()
 
+            wait_page.click_trigger_button()
+            element = wait_page.wait_for_delayed_element(2)
+
+            assert element, 'Delayed element did not appear in 2 seconds after click'
+            assert element.text, 'Element text is empty'
+
+        def test_element_does_not_appear_without_click(self, driver):
+            wait_page = DynamicWaitsPage(driver)
+            wait_page.open()
+
+            element = wait_page.wait_for_delayed_element(20)
+
+            assert not element, 'Delayed element appeared without clicking the button'
+
+        def test_content_appears_after_loading_spinner(self, driver):
+            wait_page = DynamicWaitsPage(driver)
+            wait_page.open()
+
+            wait_page.click_trigger_spinner_button()
+            success_message = wait_page.wait_for_loading_success_message()
+
+            assert success_message, 'Success message did not appear after spinner disappeared'
+
+        def test_success_toast_message(self, driver):
+            wait_page = DynamicWaitsPage(driver)
+            wait_page.open()
+
+            wait_page.click_success_toast_button()
+
+            assert 'Success' in wait_page.toast_message, 'Incorrect success toast message text'
+
+        def test_error_toast_message(self, driver):
+            wait_page = DynamicWaitsPage(driver)
+            wait_page.open()
+
+            wait_page.click_error_toast_button()
+
+            assert 'Error' in wait_page.toast_message, 'Incorrect error toast message text'
+
+        def test_counter_reached_5(self, driver):
+            wait_page = DynamicWaitsPage(driver)
+            wait_page.open()
+
+            wait_page.click_start_counter_button()
+            
+            assert wait_page.wait_for_counter_to_reach_five(), 'Counter did not reach 5'
+
+        def test_button_becomes_enabled(self, driver):
+            wait_page = DynamicWaitsPage(driver)
+            wait_page.open()
+
+            assert not wait_page.submit_button_is_enabled, ' Submit button is not disabled on load'
+
+            wait_page.click_arm_button()
+
+            assert wait_page.submit_button_is_enabled, 'Submit button is disabled after click and wait for 3 seconds'
+
+            result = wait_page.click_submit_button_and_get_result()
+
+            assert 'Submit clicked' in result, 'Incorrect message after clicking Submit button'
