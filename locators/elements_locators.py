@@ -176,3 +176,19 @@ class DynamicWaitsPageLocators:
     ARM_BUTTON = (By.CSS_SELECTOR, '[data-testid="dw-arm-enable"]')
     SUBMIT_BUTTON = (By.CSS_SELECTOR, '[data-testid="dw-submit-btn"]')
     SUBMIT_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s05"]')
+
+
+class TabsWindowsPageLocators:
+
+    # S01
+    OPEN_LINK_BUTTON = (By.CSS_SELECTOR, '[data-testid="tw-open-new-tab"]')
+    
+    # S03
+    OPEN_AND_RETURN_BUTTON = (By.CSS_SELECTOR, '[data-testid="tw-open-and-return"]')
+    RETURN_MESSAGE = (By.CSS_SELECTOR, '[data-testid="result-s03"]')
+
+    # S04
+    OPEN_AND_ASSERT_BUTTON = (By.CSS_SELECTOR, '[data-testid="tw-assert-tab-btn"]')
+
+    # S05
+    OPEN_AND_CLOSE_TAB_BUTTON = (By.CSS_SELECTOR, '[data-testid="tw-close-tab-btn"]')

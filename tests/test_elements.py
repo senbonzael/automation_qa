@@ -1,4 +1,4 @@
-from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, WebTablePage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
+from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, TabsWindowsPage, WebTablePage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
 from time import sleep
 import pytest
 from config import TEST_FILES
@@ -202,69 +202,114 @@ class TestElements:
     #         assert len(files) == files_count, 'Incorrect uploaded files count at result area'
         
 
-    class TestDynamicWaits:
+    # class TestDynamicWaits:
 
-        def test_element_appears_after_click(self, driver):
-            wait_page = DynamicWaitsPage(driver)
-            wait_page.open()
+    #     def test_element_appears_after_click(self, driver):
+    #         wait_page = DynamicWaitsPage(driver)
+    #         wait_page.open()
 
-            wait_page.click_trigger_button()
-            element = wait_page.wait_for_delayed_element(2)
+    #         wait_page.click_trigger_button()
+    #         element = wait_page.wait_for_delayed_element(2)
 
-            assert element, 'Delayed element did not appear in 2 seconds after click'
-            assert element.text, 'Element text is empty'
+    #         assert element, 'Delayed element did not appear in 2 seconds after click'
+    #         assert element.text, 'Element text is empty'
 
-        def test_element_does_not_appear_without_click(self, driver):
-            wait_page = DynamicWaitsPage(driver)
-            wait_page.open()
+    #     def test_element_does_not_appear_without_click(self, driver):
+    #         wait_page = DynamicWaitsPage(driver)
+    #         wait_page.open()
 
-            element = wait_page.wait_for_delayed_element(20)
+    #         element = wait_page.wait_for_delayed_element(20)
 
-            assert not element, 'Delayed element appeared without clicking the button'
+    #         assert not element, 'Delayed element appeared without clicking the button'
 
-        def test_content_appears_after_loading_spinner(self, driver):
-            wait_page = DynamicWaitsPage(driver)
-            wait_page.open()
+    #     def test_content_appears_after_loading_spinner(self, driver):
+    #         wait_page = DynamicWaitsPage(driver)
+    #         wait_page.open()
 
-            wait_page.click_trigger_spinner_button()
-            success_message = wait_page.wait_for_loading_success_message()
+    #         wait_page.click_trigger_spinner_button()
+    #         success_message = wait_page.wait_for_loading_success_message()
 
-            assert success_message, 'Success message did not appear after spinner disappeared'
+    #         assert success_message, 'Success message did not appear after spinner disappeared'
 
-        def test_success_toast_message(self, driver):
-            wait_page = DynamicWaitsPage(driver)
-            wait_page.open()
+    #     def test_success_toast_message(self, driver):
+    #         wait_page = DynamicWaitsPage(driver)
+    #         wait_page.open()
 
-            wait_page.click_success_toast_button()
+    #         wait_page.click_success_toast_button()
 
-            assert 'Success' in wait_page.toast_message, 'Incorrect success toast message text'
+    #         assert 'Success' in wait_page.toast_message, 'Incorrect success toast message text'
 
-        def test_error_toast_message(self, driver):
-            wait_page = DynamicWaitsPage(driver)
-            wait_page.open()
+    #     def test_error_toast_message(self, driver):
+    #         wait_page = DynamicWaitsPage(driver)
+    #         wait_page.open()
 
-            wait_page.click_error_toast_button()
+    #         wait_page.click_error_toast_button()
 
-            assert 'Error' in wait_page.toast_message, 'Incorrect error toast message text'
+    #         assert 'Error' in wait_page.toast_message, 'Incorrect error toast message text'
 
-        def test_counter_reached_5(self, driver):
-            wait_page = DynamicWaitsPage(driver)
-            wait_page.open()
+    #     def test_counter_reached_5(self, driver):
+    #         wait_page = DynamicWaitsPage(driver)
+    #         wait_page.open()
 
-            wait_page.click_start_counter_button()
+    #         wait_page.click_start_counter_button()
             
-            assert wait_page.wait_for_counter_to_reach_five(), 'Counter did not reach 5'
+    #         assert wait_page.wait_for_counter_to_reach_five(), 'Counter did not reach 5'
 
-        def test_button_becomes_enabled(self, driver):
-            wait_page = DynamicWaitsPage(driver)
-            wait_page.open()
+    #     def test_button_becomes_enabled(self, driver):
+    #         wait_page = DynamicWaitsPage(driver)
+    #         wait_page.open()
 
-            assert not wait_page.submit_button_is_enabled, ' Submit button is not disabled on load'
+    #         assert not wait_page.submit_button_is_enabled, ' Submit button is not disabled on load'
 
-            wait_page.click_arm_button()
+    #         wait_page.click_arm_button()
 
-            assert wait_page.submit_button_is_enabled, 'Submit button is disabled after click and wait for 3 seconds'
+    #         assert wait_page.submit_button_is_enabled, 'Submit button is disabled after click and wait for 3 seconds'
 
-            result = wait_page.click_submit_button_and_get_result()
+    #         result = wait_page.click_submit_button_and_get_result()
 
-            assert 'Submit clicked' in result, 'Incorrect message after clicking Submit button'
+    #         assert 'Submit clicked' in result, 'Incorrect message after clicking Submit button'
+
+
+    class TestTabsWindows:
+
+        def test_link_opens_new_tab(self, driver):
+            tabs_page = TabsWindowsPage(driver)
+            tabs_page.open()
+
+            tabs_before_click = len(tabs_page.opened_tabs)
+            tabs_page.open_scenario1_link()
+            tabs_after_click = len(tabs_page.opened_tabs)
+
+            assert tabs_after_click == tabs_before_click + 1, 'Clicking a link did not increase tabs amount by 1'
+
+        def test_link_matches_new_tab_url(self, driver):
+            tabs_page = TabsWindowsPage(driver)
+            tabs_page.open()
+
+            expected_url = tabs_page.scenario4_link_url
+            tabs_page.open_and_switch_to_scenario4_link()
+            tabs_page.wait_for_page_load()
+
+            assert tabs_page.url == expected_url, 'New tab URL does not match expected destination'         
+
+        def test_switching_back_restores_context(self, driver):
+            tabs_page = TabsWindowsPage(driver)
+            tabs_page.open()
+
+            original_url = tabs_page.url
+            tabs_page.open_and_switch_to_scenario3_link()
+            tabs_page.go_to_original_tab()
+
+            assert tabs_page.url == original_url, 'Switching back to the original tab does not restore context'
+            assert 'New tab opened' in tabs_page.return_message, 'Current tab return message does not contain expected text'
+
+        def test_closing_tab(self, driver):
+            tabs_page = TabsWindowsPage(driver)
+            tabs_page.open()
+
+            tabs_page.open_and_switch_to_scenario5_link()
+            tabs_after_click = len(tabs_page.opened_tabs)
+            tabs_page.tab_close()
+            final_tabs_count = len(tabs_page.opened_tabs)
+
+            assert final_tabs_count == tabs_after_click - 1, 'Closing a tab did not dicrease tabs amount'

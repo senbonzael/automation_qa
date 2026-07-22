@@ -1,7 +1,7 @@
 from selenium.common import TimeoutException
 from pages.base_page import BasePage
 from components.table import Table
-from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
+from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
 from selenium.webdriver.support.color import Color
 import requests
 import random
@@ -380,3 +380,51 @@ class DynamicWaitsPage(BasePage):
     def click_submit_button_and_get_result(self):
         self.element_is_present(self.locators.SUBMIT_BUTTON).click()
         return self.element_is_visible(self.locators.SUBMIT_RESULT).text
+
+
+class TabsWindowsPage(BasePage):
+
+    PAGE_URL = '/tabs-windows'
+    locators = TabsWindowsPageLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return super().open(self.PAGE_URL)
+
+    def open_scenario1_link(self):
+        self.element_is_clickable(self.locators.OPEN_LINK_BUTTON).click()
+    
+    def open_and_switch_to_scenario3_link(self):
+        self.click_and_switch_to_new_tab(
+            self.locators.OPEN_AND_RETURN_BUTTON
+        )
+
+    @property
+    def return_message(self):
+        return self.element_is_visible(self.locators.RETURN_MESSAGE).text
+    
+    def open_and_switch_to_scenario4_link(self):
+        self.click_and_switch_to_new_tab(
+            self.locators.OPEN_AND_ASSERT_BUTTON
+        )
+
+    @property
+    def scenario4_link_url(self):
+        return self.element_is_present(self.locators.OPEN_AND_ASSERT_BUTTON).get_attribute('href')
+
+    def open_and_switch_to_scenario5_link(self):
+        self.click_and_switch_to_new_tab(self.locators.OPEN_AND_CLOSE_TAB_BUTTON)
+
+    def go_to_original_tab(self):
+        original_tab = self.opened_tabs[0]
+        self.driver.switch_to.window(original_tab)
+
+    
+
+    
+    
+
+
+    

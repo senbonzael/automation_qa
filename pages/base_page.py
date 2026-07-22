@@ -82,6 +82,7 @@ class BasePage:
         if type(element) == tuple:
             element = self.element_is_present(element)
         self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+        return element
     
     def dropdown(self, dropdown_locator:tuple) -> Select:
         """
@@ -93,14 +94,24 @@ class BasePage:
         select = self.element_is_clickable(dropdown_locator)
         return Select(select)
     
+    @property
+    def opened_tabs(self):
+        return self.driver.window_handles
+
+    @property
+    def current_tab(self):
+        return self.driver.current_window_handle
+    
+    def tab_close(self):
+        self.driver.close()
+
     def click_and_switch_to_new_tab(self, element: WebElement|tuple, timeout:int=TIMEOUT) -> str:
-        tabs_before_click = self.driver.window_handles
+        tabs_before_click = self.opened_tabs
         self.element_is_clickable(element).click()
 
         wait(self.driver, timeout).until(EC.new_window_is_opened(tabs_before_click))
-        tabs_after_click = self.driver.window_handles
+        tabs_after_click = self.opened_tabs
         difference = set(tabs_after_click)-set(tabs_before_click)
-
         if len(difference)>1:
             raise InvalidSwitchToTargetException('There were more than 1 new tabs opened')
 
@@ -108,3 +119,8 @@ class BasePage:
         self.driver.switch_to.window(new_tab)
 
         return new_tab
+
+    def wait_for_page_load(self, timeout:int=TIMEOUT):
+        wait(self.driver, timeout).until(
+            lambda driver: driver.execute_script('return document.readyState') == 'complete'
+        )
