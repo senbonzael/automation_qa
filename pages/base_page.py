@@ -54,8 +54,14 @@ class BasePage:
             EC.presence_of_all_elements_located(locator),
             error_message
         )
+
+    def element_is_not_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement|bool:
+            return wait(self.driver, timeout).until_not(
+                EC.presence_of_element_located(locator),
+                error_message
+            )
     
-    def element_is_not_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
+    def element_is_not_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until(
             EC.invisibility_of_element_located(locator),
             error_message
@@ -67,15 +73,16 @@ class BasePage:
             error_message
         )
     
-    def element_is_not_selected(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
+    def element_is_not_selected(self, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until_not(
             EC.element_located_to_be_selected(locator),
             error_message
         )
     
-    def element_contents_text(self, target_text, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> bool:
+    def element_contents_text(self, target_text, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until(
             EC.text_to_be_present_in_element(locator, target_text),
+            error_message
         )
     
     def scroll_to_element(self, element: WebElement|tuple) -> None:   

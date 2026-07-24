@@ -1,7 +1,8 @@
 from selenium.common import TimeoutException
+from selenium.webdriver.common.keys import Keys
 from pages.base_page import BasePage
 from components.table import Table
-from locators.elements_locators import FormsPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
+from locators.elements_locators import AlertsDialogsPageLocators, FormsPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
 from selenium.webdriver.support.color import Color
 import requests
 import random
@@ -422,9 +423,85 @@ class TabsWindowsPage(BasePage):
         self.driver.switch_to.window(original_tab)
 
     
+class AlertsDialogsPage(BasePage):
 
-    
-    
+    PAGE_URL = '/alerts-dialogs'
+    locators = AlertsDialogsPageLocators()
 
+    def __init__(self, driver):
+        super().__init__(driver)
 
+    def open(self):
+        return super().open(self.PAGE_URL)
+ 
+    def open_info_dialog(self):
+        self.element_is_clickable(self.locators.INFO_DIALOG_BUTTON).click()          
+        return self.element_is_visible(self.locators.INFO_DIALOG, error_message='Info dialog did not appear')
     
+    def close_info_dialog(self):
+        self.element_is_clickable(self.locators.INFO_DIALOG_CLOSE_BUTTON).click()
+        self.element_is_not_visible(self.locators.INFO_DIALOG, error_message= 'Info dialog did not disappear')
+
+    @property
+    def info_dialog_title(self):
+        return self.element_is_visible(self.locators.INFO_DIALOG_TITLE).text
+
+    @property
+    def info_dialog_result_message(self):
+        return self.element_is_visible(self.locators.CLOSE_INFO_DIALOG_RESULT).text
+
+    def open_confirm_dialog(self):
+        self.element_is_clickable(self.locators.CONFIRM_DIALOG_BUTTON).click()
+        return self.element_is_visible(self.locators.CONFIRM_DIALOG, error_message='Confirm dialog did not appear')
+
+    def confirm(self):
+        self.element_is_clickable(self.locators.CONFIRM_DIALOG_OK_BUTTON).click()
+        self.element_is_not_present(self.locators.CONFIRM_DIALOG, error_message='Confirm dialog is still in the DOM')
+
+    @property
+    def confirm_dialog_result_message(self):
+        return self.element_is_visible(self.locators.CONFIRM_RESULT).text
+
+    def open_delete_dialog(self):
+        self.element_is_clickable(self.locators.DELETE_DIALOG_BUTTON).click()
+        return self.element_is_visible(self.locators.DELETE_DIALOG, error_message='Delete dialog did not appear')
+
+    def delete_account(self):
+        self.element_is_clickable(self.locators.DELETE_ACCOUNT_BUTTON).click()
+        self.element_is_not_visible(self.locators.DELETE_DIALOG, error_message = 'Delete dialog did not disappear')
+
+    @property
+    def delete_dialog_result_message(self):
+        return self.element_is_visible(self.locators.DELETE_RESULT).text
+
+    def open_keyboard_dialog(self):
+        self.element_is_clickable(self.locators.KEYBOARD_DIALOG_BUTTON).click()
+        return self.element_is_visible(self.locators.KEYBOARD_DIALOG, error_message='Keyboard dialog did not appear')
+
+    def escape(self):
+        self.action.send_keys(Keys.ESCAPE).perform()
+        self.element_is_not_visible(self.locators.KEYBOARD_DIALOG, error_message = 'Keyboard dialog did not disappear')
+
+    @property
+    def keyboard_dialog_result_message(self):
+        return self.element_is_visible(self.locators.ESCAPE_RESULT).text
+
+    def open_session_expiring_dialog(self):
+        self.element_is_clickable(self.locators.SESSION_EXPIRING_DISMISS_BUTTON).click()
+        return self.element_is_visible(self.locators.DISMISS_DIALOG, error_message='Dismiss dialog did not appear')
+
+    @property
+    def dismiss_dialog_data_notif_id(self):
+        return self.element_is_visible(self.locators.DISMISS_DIALOG).get_attribute('data-notif-id')
+
+    @property
+    def dismiss_dialog_title(self):
+        return self.element_is_visible(self.locators.DISMISS_DIALOG_TITLE).text
+
+    def dismiss(self):
+        self.element_is_clickable(self.locators.DISMISS_BUTTON).click()
+        self.element_is_not_visible(self.locators.DISMISS_DIALOG, error_message='Dismiss dialog did not disappear')
+
+    @property
+    def dismiss_dialog_result_message(self):
+        return self.element_is_visible(self.locators.DISMISS_RESULT).text

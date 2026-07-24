@@ -192,3 +192,47 @@ class TabsWindowsPageLocators:
 
     # S05
     OPEN_AND_CLOSE_TAB_BUTTON = (By.CSS_SELECTOR, '[data-testid="tw-close-tab-btn"]')
+
+
+class AlertsDialogsPageLocators:
+
+    # S01
+    INFO_DIALOG_BUTTON = (By.CSS_SELECTOR, '[data-testid="open-info-dialog"]')
+    INFO_DIALOG = (By.CSS_SELECTOR, '[data-testid="info-alert-dialog"][role="dialog"][aria-modal="true"]') 
+    
+    INFO_DIALOG_TITLE = (By.ID, 'info-dialog-title')
+    INFO_DIALOG_CLOSE_BUTTON = (By.CSS_SELECTOR, '[data-testid="info-dialog-close-btn"]')
+
+    CLOSE_INFO_DIALOG_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
+
+    # S02
+    CONFIRM_DIALOG_BUTTON = (By.CSS_SELECTOR, '[data-testid="open-confirm-dialog"]')
+    CONFIRM_DIALOG = (By.CSS_SELECTOR, '[data-testid="confirm-action-dialog"]')
+
+    CONFIRM_DIALOG_OK_BUTTON = (By.CSS_SELECTOR, '[data-testid="confirm-ok-btn"]')
+
+    CONFIRM_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s02"]')
+
+    # S04
+    DELETE_DIALOG_BUTTON = (By.CSS_SELECTOR, '[data-testid="open-delete-dialog"]')
+    DELETE_DIALOG = (By.CSS_SELECTOR, '[data-testid="delete-account-dialog"]')
+
+    DELETE_ACCOUNT_BUTTON = (By.CSS_SELECTOR, 'button[aria-label="Confirm account deletion"]')
+
+    DELETE_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s04"]')
+
+    # S06
+    KEYBOARD_DIALOG_BUTTON = (By.CSS_SELECTOR, '[data-testid="open-escape-dialog"]')
+    KEYBOARD_DIALOG = (By.CSS_SELECTOR, '[data-testid="escape-dismiss-dialog"]')
+    ESCAPE_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s06"]')
+
+    # S08
+    LOW_SPACE_DISMISS_BUTTON = (By.CSS_SELECTOR, '[data-notif-id="notif-1"] [data-testid="notif-dismiss-btn"]')
+    SESSION_EXPIRING_DISMISS_BUTTON = (By.CSS_SELECTOR, '[data-notif-id="notif-2"] [data-testid="notif-dismiss-btn"]')
+    SECURITY_ALERT_DISMISS_BUTTON = (By.CSS_SELECTOR, '[data-notif-id="notif-3"] [data-testid="notif-dismiss-btn"]')
+
+    DISMISS_DIALOG = (By.CSS_SELECTOR, '[data-testid="dismiss-confirm-dialog"]')
+    DISMISS_DIALOG_TITLE = (By.ID, 'dismiss-dialog-title')
+    DISMISS_BUTTON = (By.XPATH, '//div[@data-testid="dismiss-confirm-dialog"]//button[text()="Dismiss"]')
+    
+    DISMISS_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s08"]')

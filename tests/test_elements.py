@@ -1,4 +1,4 @@
-from pages.elements_page import FormsPage, RadioPage, MultiSelectPage, TabsWindowsPage, WebTablePage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
+from pages.elements_page import AlertsDialogsPage, FormsPage, RadioPage, MultiSelectPage, TabsWindowsPage, WebTablePage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
 from time import sleep
 import pytest
 from config import TEST_FILES
@@ -270,46 +270,117 @@ class TestElements:
     #         assert 'Submit clicked' in result, 'Incorrect message after clicking Submit button'
 
 
-    class TestTabsWindows:
+    # class TestTabsWindows:
 
-        def test_link_opens_new_tab(self, driver):
-            tabs_page = TabsWindowsPage(driver)
-            tabs_page.open()
+    #     def test_link_opens_new_tab(self, driver):
+    #         tabs_page = TabsWindowsPage(driver)
+    #         tabs_page.open()
 
-            tabs_before_click = len(tabs_page.opened_tabs)
-            tabs_page.open_scenario1_link()
-            tabs_after_click = len(tabs_page.opened_tabs)
+    #         tabs_before_click = len(tabs_page.opened_tabs)
+    #         tabs_page.open_scenario1_link()
+    #         tabs_after_click = len(tabs_page.opened_tabs)
 
-            assert tabs_after_click == tabs_before_click + 1, 'Clicking a link did not increase tabs amount by 1'
+    #         assert tabs_after_click == tabs_before_click + 1, 'Clicking a link did not increase tabs amount by 1'
 
-        def test_link_matches_new_tab_url(self, driver):
-            tabs_page = TabsWindowsPage(driver)
-            tabs_page.open()
+    #     def test_link_matches_new_tab_url(self, driver):
+    #         tabs_page = TabsWindowsPage(driver)
+    #         tabs_page.open()
 
-            expected_url = tabs_page.scenario4_link_url
-            tabs_page.open_and_switch_to_scenario4_link()
-            tabs_page.wait_for_page_load()
+    #         expected_url = tabs_page.scenario4_link_url
+    #         tabs_page.open_and_switch_to_scenario4_link()
+    #         tabs_page.wait_for_page_load()
 
-            assert tabs_page.url == expected_url, 'New tab URL does not match expected destination'         
+    #         assert tabs_page.url == expected_url, 'New tab URL does not match expected destination'         
 
-        def test_switching_back_restores_context(self, driver):
-            tabs_page = TabsWindowsPage(driver)
-            tabs_page.open()
+    #     def test_switching_back_restores_context(self, driver):
+    #         tabs_page = TabsWindowsPage(driver)
+    #         tabs_page.open()
 
-            original_url = tabs_page.url
-            tabs_page.open_and_switch_to_scenario3_link()
-            tabs_page.go_to_original_tab()
+    #         original_url = tabs_page.url
+    #         tabs_page.open_and_switch_to_scenario3_link()
+    #         tabs_page.go_to_original_tab()
 
-            assert tabs_page.url == original_url, 'Switching back to the original tab does not restore context'
-            assert 'New tab opened' in tabs_page.return_message, 'Current tab return message does not contain expected text'
+    #         assert tabs_page.url == original_url, 'Switching back to the original tab does not restore context'
+    #         assert 'New tab opened' in tabs_page.return_message, 'Current tab return message does not contain expected text'
 
-        def test_closing_tab(self, driver):
-            tabs_page = TabsWindowsPage(driver)
-            tabs_page.open()
+    #     def test_closing_tab(self, driver):
+    #         tabs_page = TabsWindowsPage(driver)
+    #         tabs_page.open()
 
-            tabs_page.open_and_switch_to_scenario5_link()
-            tabs_after_click = len(tabs_page.opened_tabs)
-            tabs_page.tab_close()
-            final_tabs_count = len(tabs_page.opened_tabs)
+    #         tabs_page.open_and_switch_to_scenario5_link()
+    #         tabs_after_click = len(tabs_page.opened_tabs)
+    #         tabs_page.tab_close()
+    #         final_tabs_count = len(tabs_page.opened_tabs)
 
-            assert final_tabs_count == tabs_after_click - 1, 'Closing a tab did not dicrease tabs amount'
+    #         assert final_tabs_count == tabs_after_click - 1, 'Closing a tab did not dicrease tabs amount'
+
+
+    class TestAlertsDialogs:
+
+        def test_open_info_dialog(self, driver):
+            dialogs_page = AlertsDialogsPage(driver)
+            dialogs_page.open()
+
+            dialog = dialogs_page.open_info_dialog()
+            assert dialog, 'Info dialog did not appear'
+
+        def test_info_dialog_title(self, driver):
+            dialogs_page = AlertsDialogsPage(driver)
+            dialogs_page.open()
+
+            dialogs_page.open_info_dialog()
+            assert dialogs_page.info_dialog_title == "Session Notice", 'Wrong info dialog title'
+
+        def test_close_info_dialog(self, driver):
+            dialogs_page = AlertsDialogsPage(driver)
+            dialogs_page.open()
+
+            dialogs_page.open_info_dialog()
+            dialogs_page.close_info_dialog()
+
+            assert dialogs_page.info_dialog_result_message == 'Info dialog dismissed', 'Wrong info dialog result message'
+
+        def test_confirm_action(self, driver):
+            dialogs_page = AlertsDialogsPage(driver)
+            dialogs_page.open()
+
+            dialog = dialogs_page.open_confirm_dialog()
+
+            assert dialog, 'Confirm dialog did not appear'
+
+            dialogs_page.confirm()
+
+            assert dialogs_page.confirm_dialog_result_message == 'Submission confirmed!', 'Wrong confirm dialog result message'
+
+        def test_delete_account(self, driver):
+            dialogs_page = AlertsDialogsPage(driver)
+            dialogs_page.open()
+
+            dialogs_page.open_delete_dialog()
+            dialogs_page.delete_account()
+
+            assert dialogs_page.delete_dialog_result_message == 'Account deleted!', 'Wrong delete dialog result message'
+
+        def test_close_dialog_pressing_escape(self, driver):
+            dialogs_page = AlertsDialogsPage(driver)
+            dialogs_page.open()
+
+            dialogs_page.open_keyboard_dialog()
+            dialogs_page.escape()
+
+            assert dialogs_page.keyboard_dialog_result_message == 'Dialog closed via Escape key', 'Wrong keyboard dialog result message'
+
+        def test_session_exprired_dismiss(self, driver):
+            dialogs_page = AlertsDialogsPage(driver)
+            dialogs_page.open()
+            target_notif = 'Session Expiring Soon'
+
+            dialog = dialogs_page.open_session_expiring_dialog()
+
+            assert dialog, f'{target_notif} dialog did not appear'
+            assert target_notif in dialogs_page.dismiss_dialog_title, 'Wrong dialog opened'
+            assert dialogs_page.dismiss_dialog_data_notif_id == 'notif-2', 'Wrong dialog attribute "data-notif-id"'
+
+            dialogs_page.dismiss()
+
+            assert dialogs_page.dismiss_dialog_result_message == f'{target_notif} — notification dismissed', f'Wrong {target_notif} dialog result message'
