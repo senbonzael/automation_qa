@@ -1,4 +1,4 @@
-from pages.elements_page import AlertsDialogsPage, DropdownPage, FormsPage, InputPage, RadioPage, MultiSelectPage, TabsWindowsPage, WebTablePage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
+from pages.elements_page import AlertsDialogsPage, DropdownPage, FormsPage, InputPage, IFramesPage, RadioPage, MultiSelectPage, TabsWindowsPage, WebTablePage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
 from time import sleep
 import pytest
 from config import TEST_FILES
@@ -34,19 +34,6 @@ class TestElements:
 
 
     class TestRadio:
-        
-        # @pytest.mark.parametrize('scenarios', RADIO_SCENARIOS)
-        # def test_selecting_radio_deselects_previous(self, driver, scenarios):
-            
-        #     scenario_id, first_option, second_option = scenarios
-            
-        #     radio_page = RadioPage(driver)
-        #     radio_page.open()
-
-        #     radio_page.click_radiobutton(scenario_id, first_option)
-        #     assert radio_page.selected_option(scenario_id)==first_option
-        #     radio_page.click_radiobutton(scenario_id, second_option)
-        #     assert radio_page.selected_option(scenario_id)==second_option
 
         def test_check_basic_checkbox(self, driver):
             radio_page = RadioPage(driver)
@@ -484,8 +471,8 @@ class TestElements:
     #         dialogs_page = AlertsDialogsPage(driver)
     #         dialogs_page.open()
 
-    #         dialogs_page.open_info_dialog()
-    #         assert dialogs_page.info_dialog_title == "Session Notice", 'Wrong info dialog title'
+            # dialogs_page.open_info_dialog()
+            # assert dialogs_page.info_dialog_title == "Session Notice", 'Incorrect info dialog title'
 
     #     def test_close_info_dialog(self, driver):
     #         dialogs_page = AlertsDialogsPage(driver)
@@ -494,7 +481,7 @@ class TestElements:
     #         dialogs_page.open_info_dialog()
     #         dialogs_page.close_info_dialog()
 
-    #         assert dialogs_page.info_dialog_result_message == 'Info dialog dismissed', 'Wrong info dialog result message'
+            # assert dialogs_page.info_dialog_result_message == 'Info dialog dismissed', 'Incorrect info dialog result message'
 
     #     def test_confirm_action(self, driver):
     #         dialogs_page = AlertsDialogsPage(driver)
@@ -506,7 +493,7 @@ class TestElements:
 
     #         dialogs_page.confirm()
 
-    #         assert dialogs_page.confirm_dialog_result_message == 'Submission confirmed!', 'Wrong confirm dialog result message'
+            # assert dialogs_page.confirm_dialog_result_message == 'Submission confirmed!', 'Incorrect confirm dialog result message'
 
     #     def test_delete_account(self, driver):
     #         dialogs_page = AlertsDialogsPage(driver)
@@ -515,7 +502,7 @@ class TestElements:
     #         dialogs_page.open_delete_dialog()
     #         dialogs_page.delete_account()
 
-    #         assert dialogs_page.delete_dialog_result_message == 'Account deleted!', 'Wrong delete dialog result message'
+            # assert dialogs_page.delete_dialog_result_message == 'Account deleted!', 'Incorrect delete dialog result message'
 
     #     def test_close_dialog_pressing_escape(self, driver):
     #         dialogs_page = AlertsDialogsPage(driver)
@@ -524,7 +511,7 @@ class TestElements:
     #         dialogs_page.open_keyboard_dialog()
     #         dialogs_page.escape()
 
-    #         assert dialogs_page.keyboard_dialog_result_message == 'Dialog closed via Escape key', 'Wrong keyboard dialog result message'
+            # assert dialogs_page.keyboard_dialog_result_message == 'Dialog closed via Escape key', 'Incorrect keyboard dialog result message'
 
     #     def test_session_exprired_dismiss(self, driver):
     #         dialogs_page = AlertsDialogsPage(driver)
@@ -533,13 +520,110 @@ class TestElements:
 
     #         dialog = dialogs_page.open_session_expiring_dialog()
 
-    #         assert dialog, f'{target_notif} dialog did not appear'
-    #         assert target_notif in dialogs_page.dismiss_dialog_title, 'Wrong dialog opened'
-    #         assert dialogs_page.dismiss_dialog_data_notif_id == 'notif-2', 'Wrong dialog attribute "data-notif-id"'
+            # assert dialog, f'{target_notif} dialog did not appear'
+            # assert target_notif in dialogs_page.dismiss_dialog_title, 'Incorrect dialog opened'
+            # assert dialogs_page.dismiss_dialog_data_notif_id == 'notif-2', 'Incorrect dialog attribute "data-notif-id"'
 
     #         dialogs_page.dismiss()
 
-    #         assert dialogs_page.dismiss_dialog_result_message == f'{target_notif} — notification dismissed', f'Wrong {target_notif} dialog result message'
+            # assert dialogs_page.dismiss_dialog_result_message == f'{target_notif} — notification dismissed', f'Incorrect {target_notif} dialog result message'
+
+
+    class TestIFrames:
+
+        @pytest.mark.parametrize('name', ('Jane',))
+        def test_fill_and_submit(self, driver, name):
+            iframes_page = IFramesPage(driver)
+            iframes_page.open()
+
+            iframes_page.go_to_basic_iframe()
+            iframes_page.enter_the_name(name)
+            iframes_page.submit_name()
+            iframes_page.exit_iframe()
+
+            assert 'Submitted' in iframes_page.submit_result_message, 'Incorrect submit message'
+            assert name in iframes_page.submit_result_message, 'Incorrect name in submit message'
+
+        @pytest.mark.parametrize('option', ('Python', 'JavaScript', 'Java', 'C#'))
+        def test_select_dropdown_option(self, driver, option):
+            iframes_page = IFramesPage(driver)
+            iframes_page.open()
+
+            iframes_page.go_to_language_prefs_iframe()
+            iframes_page.select_dropdown_option(option)
+            assert iframes_page.dropdown_selected_option == option, 'Incorrect dropdown value after select'
+
+        def test_agree_checkbox(self, driver):
+            iframes_page = IFramesPage(driver)
+            iframes_page.open()
+
+            iframes_page.go_to_language_prefs_iframe()
+            iframes_page.agree_to_terms()
+            assert iframes_page.agreed, 'Agree checkbox was not checked'
+
+        def test_save_preferences(self, driver):
+            iframes_page = IFramesPage(driver)
+            iframes_page.open()
+
+            iframes_page.go_to_language_prefs_iframe()
+            iframes_page.select_dropdown_option('C#')
+            selected_option = iframes_page.dropdown_selected_value
+            iframes_page.agree_to_terms()
+            iframes_page.save_prefs()
+            iframes_page.exit_iframe()
+
+            assert selected_option in iframes_page.save_prefs_result_message, 'Incorrect selected option in result message'
+            assert 'agreed' in iframes_page.save_prefs_result_message, 'No agreed in result message'
+
+        @pytest.mark.parametrize('iframe_num', (1, 2, 3))
+        def test_multiple_iframes(self, driver, iframe_num):
+            iframes_page = IFramesPage(driver)
+            iframes_page.open()
+
+            iframes_page.go_to_multi_iframe(iframe_num)
+            title = iframes_page.multi_iframe_title
+            iframes_page.click_button_in_multi_iframe()
+
+            assert title in iframes_page.multi_iframe_result_message
+
+        @pytest.mark.parametrize('secret_code', ('secret', ))
+        def test_nested_iframe(self, driver, secret_code):
+            iframes_page = IFramesPage(driver)
+            iframes_page.open()
+
+            iframes_page.open_nested_iframe()
+            iframes_page.enter_secret_code(secret_code)
+            iframes_page.unlock()
+            iframes_page.exit_iframe()
+
+            assert 'unlocked' in iframes_page.nested_iframe_result
+            assert secret_code in iframes_page.nested_iframe_result
+
+        @pytest.mark.parametrize('reveal_code', ('reveal?', ))
+        def test_dynamic_content_iframe(self, driver, reveal_code):
+            iframes_page = IFramesPage(driver)
+            iframes_page.open()
+
+            iframes_page.open_dynamic_iframe()
+            iframes_page.wait_for_dynamic_content()
+            iframes_page.enter_reveal_code(reveal_code)
+            iframes_page.reveal_secret()
+            iframes_page.exit_iframe()
+
+            assert reveal_code in iframes_page.dynamic_iframe_result
+
+        def test_invalid_form_submit(self, driver):
+            iframes_page = IFramesPage(driver)
+            iframes_page.open()
+
+            iframes_page.open_validation_iframe()
+            iframes_page.register()
+            errors = iframes_page.errors
+
+            assert errors
+            assert any(('required' in error) for error in errors)
+        
+# ДОПИСАТЬ ТЕКСТЫ АССЕРТОВ
 
 
     # class TestInput:
@@ -684,7 +768,3 @@ class TestElements:
     #         dropdown_page.fill_city_combobox('Pun')
 
     #         assert 'Pune' in dropdown_page.city_visible_options
-
-
-
-    

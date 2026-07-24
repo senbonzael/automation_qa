@@ -1,5 +1,4 @@
 from selenium.webdriver import Keys
-
 from config import TIMEOUT, BASE_URL
 from selenium.webdriver.support.ui import WebDriverWait as wait
 from selenium.webdriver.support import expected_conditions as EC
@@ -29,7 +28,8 @@ class BasePage:
     @property
     def url(self):
         return self.driver.current_url
-    
+
+    # ОТРЕДАКТИРОВАТЬ ERROR MESSAGE
     def element_is_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
             EC.visibility_of_element_located(locator),
@@ -143,6 +143,14 @@ class BasePage:
             lambda driver: driver.execute_script('return document.readyState') == 'complete'
         )
 
+    def switch_to_iframe(self, frame: WebElement|tuple):
+        if type(frame) == tuple:
+            frame = self.element_is_present(frame)
+        self.driver.switch_to.frame(frame)
+
+    def exit_iframe(self):
+        self.driver.switch_to.default_content()
+    
     def press_tab(self):
         self.action.send_keys(Keys.TAB).perform()
 

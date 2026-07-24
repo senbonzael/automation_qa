@@ -2,7 +2,7 @@ from selenium.common import ElementNotInteractableException, TimeoutException
 from selenium.webdriver.common.keys import Keys
 from pages.base_page import BasePage
 from components.table import Table
-from locators.elements_locators import AlertsDialogsPageLocators, DropdownPageLocators, FormsPageLocators, InputPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
+from locators.elements_locators import AlertsDialogsPageLocators, DropdownPageLocators, FormsPageLocators, InputPageLocators, IFramesPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
 from selenium.webdriver.support.color import Color
 import requests
 import random
@@ -166,28 +166,6 @@ class RadioPage(BasePage):
             self.element_is_clickable(self.locators.DISABLED_RADIOBUTTON)
         except TimeoutException:
             pass
-
-    # def click_radiobutton(self, scenario, option):
-    #     self.element_is_visible(self.locators.radiobutton(scenario, option)).click()
-
-    # def click_checkbox(self, scenario):
-    #     self.element_is_visible(self.locators.checkbox(scenario)).click()
-
-    # def all_scenario_radiobuttons(self, scenario):
-    #     return self.elements_are_present(self.locators.all_scenario_radios(scenario))
-    
-    # def selected_radiobuttons(self, scenario):
-    #     radiobuttons = self.all_scenario_radiobuttons(scenario)
-    #     selected = [option.get_attribute('value')
-    #                 for option in radiobuttons
-    #                 if option.is_selected()]
-    #     return selected
-    
-    # def selected_option(self, scenario):
-    #     selected = self.selected_radiobuttons(scenario)
-    #     if len(selected) > 1:
-    #         raise AssertionError('More than one radiobuttons selected')
-    #     return selected[0] if selected else None
    
 
 class WebTablePage(BasePage):
@@ -212,50 +190,6 @@ class WebTablePage(BasePage):
 
     def get_checkbox_in_cell(self, cell):
         return self.element_is_clickable(cell.find_element(*self.locators.CHECKBOX))
-
-
-
-        
-
-    
-
-
-
-        
-
-
-
-
-
-    # посчитать столбцы !
-    # посчитать строки !
-    # получить хэдеры !
-    # получить содержимое клетки
-    # получить номер строки по содержимому
-    # по заголовку получить все значения в таблице
-
-
-
-    # получить все цены и проверить сумму:
-        # посчитать строки
-        # по заголовку получить все цены
-        # получить сумму из футера
-        # сложить все цены 
-        # проверить, что сумма совпадает со значением в таблице
-
-    # по имени получить строку и проставить в другом столбце галочку    
-        # найти номер строки с именем радж
-        # получить клетку с чекбоксом
-        # кликнуть чекбокс
-        # проверить, что он кликнут
-
-    
-    # проверить сортировку каждой колонки
-        # получить список хэдеров
-        # пройтись по каждому хэдеру и получить список значений
-        # кликнуть на хэдер
-        # снова получить списки значений
-        # отсортировать и сравнить списки
 
 
 class ButtonsPage(BasePage):
@@ -634,6 +568,117 @@ class AlertsDialogsPage(BasePage):
         return self.element_is_visible(self.locators.DISMISS_RESULT).text
 
 
+class IFramesPage(BasePage):
+
+    PAGE_URL = '/iframes'
+    locators = IFramesPageLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return super().open(self.PAGE_URL)
+
+    def go_to_basic_iframe(self):
+        self.switch_to_iframe(self.locators.BASIC_IFRAME)
+
+    def enter_the_name(self, name):
+        self.element_is_clickable(self.locators.NAME_INPUT).send_keys(name)
+
+    def submit_name(self):
+        self.element_is_clickable(self.locators.SUBMIT_NAME_BUTTON).click()
+
+    @property
+    def submit_result_message(self):
+        return self.element_is_visible(self.locators.SUBMIT_NAME_RESULT).text
+
+    def go_to_language_prefs_iframe(self):
+        self.switch_to_iframe(self.locators.LANGUAGE_PREFS_IFRAME)
+
+    def select_dropdown_option(self, option):
+        dropdown = self.dropdown(self.locators.LANGUAGE_DROPDOWN)
+        if option == 'random':
+            option = random.choice([option.text for option in dropdown.options][1:])
+        dropdown.select_by_visible_text(option)
+
+    @property
+    def dropdown_selected_option(self):
+        dropdown = self.dropdown(self.locators.LANGUAGE_DROPDOWN)
+        return dropdown.first_selected_option.text
+
+    @property
+    def dropdown_selected_value(self):
+        dropdown = self.dropdown(self.locators.LANGUAGE_DROPDOWN)
+        return dropdown.first_selected_option.get_attribute('value')
+
+    def agree_to_terms(self):
+        self.element_is_clickable(self.locators.AGREE_CHECKBOX).click()
+
+    @property
+    def agreed(self):
+        return self.element_is_visible(self.locators.AGREE_CHECKBOX).is_selected()
+
+    def save_prefs(self):
+        self.element_is_clickable(self.locators.SAVE_PREFS_BUTTON).click()
+
+    @property
+    def save_prefs_result_message(self):
+        return self.element_is_visible(self.locators.SAVE_PREFS_RESULT).text
+
+    def go_to_multi_iframe(self, num):
+        self.switch_to_iframe(self.locators.MULTI_IFRAMES[num])
+
+    @property
+    def multi_iframe_title(self):
+        return self.element_is_visible(self.locators.MULTI_IFRAME_TITLE).text.lower()
+
+    def click_button_in_multi_iframe(self):
+        self.element_is_clickable(self.locators.MULTI_BUTTON).click()
+
+    @property
+    def multi_iframe_result_message(self):
+        return self.element_is_visible(self.locators.MULTI_RESULT).text.lower()
+
+    def open_nested_iframe(self):
+        self.switch_to_iframe(self.locators.OUTER_IFRAME)
+        self.switch_to_iframe(self.locators.INNER_IFRAME)
+        
+    def enter_secret_code(self, secret_code):
+        self.element_is_clickable(self.locators.SECRET_CODE_INPUT).send_keys(secret_code)
+        
+    def unlock(self):
+        self.element_is_clickable(self.locators.UNLOCK_BUTTON).click()
+        
+    @property
+    def nested_iframe_result(self):
+        return self.element_is_visible(self.locators.NESTED_FRAME_RESULT).text
+        
+    def open_dynamic_iframe(self):
+        self.switch_to_iframe(self.locators.DYNAMIC_CONTENT_IFRAME)
+        
+    def wait_for_dynamic_content(self):
+        self.element_is_visible(self.locators.REVEAL_SECRET_BUTTON)
+        
+    def enter_reveal_code(self, reveal_code):
+        self.element_is_clickable(self.locators.REVEAL_CODE_INPUT).send_keys(reveal_code)
+        
+    def reveal_secret(self):
+        self.element_is_clickable(self.locators.REVEAL_SECRET_BUTTON).click()
+        
+    @property
+    def dynamic_iframe_result(self):
+        return self.element_is_visible(self.locators.DYNAMIC_CONTENT_IFRAME_RESULT).text
+        
+    def open_validation_iframe(self):
+        self.switch_to_iframe(self.locators.VALIDATION_IFRAME)
+        
+    def register(self):
+        self.element_is_clickable(self.locators.REGISTER_BUTTON).click()
+        
+    @property
+    def errors(self):
+        return [error.text for error in self.elements_are_visible(self.locators.ERRORS)]
+
 class InputPage(BasePage):
 
     PAGE_URL = '/input-fields'
@@ -784,6 +829,4 @@ class DropdownPage(BasePage):
     @property
     def city_visible_options(self):
         return [option.text for option in self.elements_are_visible(self.locators.VISIBLE_CITY_LIST)]
-        
-        
-    
+                

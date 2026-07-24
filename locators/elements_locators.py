@@ -83,30 +83,6 @@ class RadioPageLocators:
     DISABLED_STATE_BUTTON = (By.XPATH, '//button[text()="Assert disabled state"]')
     DISABLED_STATE_MESSAGE = (By.CSS_SELECTOR, '[data-testid="result-s05"]')
 
-    # @staticmethod
-    # def checkbox(scenario):
-    #     if scenario in (6, 7):
-    #         return (By.CSS_SELECTOR, f'[data-testid="checkbox-{'remember-me' if scenario==6 else 'terms'}"]')
-    #     raise ValueError(f"Scenario {scenario} does not contain checkbox")
-
-    # @staticmethod
-    # def radiobutton(scenario, value:str):
-    #     value = value.replace(' ','-').lower()
-
-    #     if scenario in (1, 2):
-    #         return (By.CSS_SELECTOR, f'[data-testid="radio-{value}-{scenario}"]')
-    #     if scenario == 3:
-    #         return (By.CSS_SELECTOR, f'[data-testid="radio-bug-{value}"]')
-    #     if scenario in (4, 5):
-    #         return (By.CSS_SELECTOR, f'[data-testid="radio-{value}"]')
-    #     raise ValueError(f"Scenario {scenario} does not contain radiobuttons")
-            
-    # @staticmethod
-    # def all_scenario_radios(scenario):
-    #     if scenario in range(1, 6):
-    #         return (By.XPATH, f"(//*[@class = 'space-y-2'])[{scenario}]//input")
-    #     raise ValueError(f"Scenario {scenario} does not contain radiobuttons")
-
 
 class WebTablePageLocators:
 
@@ -268,7 +244,6 @@ class AlertsDialogsPageLocators:
     
     DISMISS_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s08"]')
 
-
 class InputPageLocators:
 
     # S01
@@ -320,3 +295,48 @@ class DropdownPageLocators:
     # S06
     CITY_COMBOBOX = (By.ID, 'citySearch')
     VISIBLE_CITY_LIST = (By.XPATH, '//ul[@data-testid="city-results"]//button/span[1]')
+
+
+class IFramesPageLocators:
+
+    # S01
+    BASIC_IFRAME = (By.CSS_SELECTOR, '[data-testid="iframe-basic"]')
+    NAME_INPUT = (By.CSS_SELECTOR, '[data-testid="iframe-name-input"]')
+    SUBMIT_NAME_BUTTON = (By.CSS_SELECTOR, '[data-testid="iframe-submit-btn"]')
+    SUBMIT_NAME_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
+
+    # S02
+    LANGUAGE_PREFS_IFRAME = (By.CSS_SELECTOR, '[data-testid="iframe-form"]')
+    LANGUAGE_DROPDOWN = (By.CSS_SELECTOR, '[data-testid="iframe-lang-select"]')
+    AGREE_CHECKBOX = (By.CSS_SELECTOR, '[data-testid="iframe-agree-chk"]')
+    SAVE_PREFS_BUTTON = (By.CSS_SELECTOR, '[data-testid="iframe-save-btn"]')
+    SAVE_PREFS_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s02"]')
+
+    # S03   
+    MULTI_IFRAMES = {
+            1: (By.CSS_SELECTOR, '[data-testid="iframe-frame-1"]'),
+            2: (By.CSS_SELECTOR, 'iframe[name="frame-two"]'),
+            3: (By.CSS_SELECTOR, 'iframe[title="Frame Three"]')
+        }
+
+    MULTI_IFRAME_TITLE = (By.TAG_NAME, 'h4')
+    MULTI_BUTTON = (By.TAG_NAME, 'button')
+    MULTI_RESULT = (By.CSS_SELECTOR, 'p[id$="result"]')
+
+    # S04
+    OUTER_IFRAME = (By.CSS_SELECTOR, '[data-testid="iframe-outer"]')
+    INNER_IFRAME = (By.CSS_SELECTOR, 'iframe[title="Inner Frame"]')
+    SECRET_CODE_INPUT = (By.CSS_SELECTOR, '[data-testid="iframe-inner-input"]')
+    UNLOCK_BUTTON = (By.CSS_SELECTOR, '[data-testid="iframe-inner-submit"]')
+    NESTED_FRAME_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s04"]')
+
+    # S05
+    DYNAMIC_CONTENT_IFRAME = (By.CSS_SELECTOR, '[data-testid="iframe-dynamic"]')
+    REVEAL_CODE_INPUT = (By.CSS_SELECTOR, 'input[aria-label="Reveal code input"]')
+    REVEAL_SECRET_BUTTON = (By.CSS_SELECTOR, 'button[aria-label="Reveal Secret"]')
+    DYNAMIC_CONTENT_IFRAME_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s05"]')
+
+    # S06
+    VALIDATION_IFRAME = (By.CSS_SELECTOR, '[data-testid="iframe-validation"]')
+    REGISTER_BUTTON = (By.CSS_SELECTOR, '[data-testid="iframe-val-submit"]')
+    ERRORS = (By.CSS_SELECTOR, 'span[role="alert"]')
