@@ -68,30 +68,44 @@ class MultiSelectLocators:
 
 class RadioPageLocators:
 
-    
-    @staticmethod
-    def checkbox(scenario):
-        if scenario in (6, 7):
-            return (By.CSS_SELECTOR, f'[data-testid="checkbox-{'remember-me' if scenario==6 else 'terms'}"]')
-        raise ValueError(f"Scenario {scenario} does not contain checkbox")
+    TERMS_CHECKBOX = (By.CSS_SELECTOR, '[data-testid="chk-accept-terms"]')
 
     @staticmethod
-    def radiobutton(scenario, value:str):
-        value = value.replace(' ','-').lower()
+    def plan_radiobutton(plan:str):
+        return (By.CSS_SELECTOR, f'[data-testid="radio-plan-{plan.lower()}"')
 
-        if scenario in (1, 2):
-            return (By.CSS_SELECTOR, f'[data-testid="radio-{value}-{scenario}"]')
-        if scenario == 3:
-            return (By.CSS_SELECTOR, f'[data-testid="radio-bug-{value}"]')
-        if scenario in (4, 5):
-            return (By.CSS_SELECTOR, f'[data-testid="radio-{value}"]')
-        raise ValueError(f"Scenario {scenario} does not contain radiobuttons")
+    SKILL_CHECKBOXES = (By.CSS_SELECTOR, '[data-testid="chk-skill"]')
+
+    SUBSCRIBE_CHECKBOX = (By.CSS_SELECTOR, '[data-testid="chk-newsletter"]')
+
+    DISABLED_CHECKBOX = (By.CSS_SELECTOR, '[data-testid="chk-disabled"]')
+    DISABLED_RADIOBUTTON = (By.CSS_SELECTOR, '[data-testid="radio-disabled"]')
+    DISABLED_STATE_BUTTON = (By.XPATH, '//button[text()="Assert disabled state"]')
+    DISABLED_STATE_MESSAGE = (By.CSS_SELECTOR, '[data-testid="result-s05"]')
+
+    # @staticmethod
+    # def checkbox(scenario):
+    #     if scenario in (6, 7):
+    #         return (By.CSS_SELECTOR, f'[data-testid="checkbox-{'remember-me' if scenario==6 else 'terms'}"]')
+    #     raise ValueError(f"Scenario {scenario} does not contain checkbox")
+
+    # @staticmethod
+    # def radiobutton(scenario, value:str):
+    #     value = value.replace(' ','-').lower()
+
+    #     if scenario in (1, 2):
+    #         return (By.CSS_SELECTOR, f'[data-testid="radio-{value}-{scenario}"]')
+    #     if scenario == 3:
+    #         return (By.CSS_SELECTOR, f'[data-testid="radio-bug-{value}"]')
+    #     if scenario in (4, 5):
+    #         return (By.CSS_SELECTOR, f'[data-testid="radio-{value}"]')
+    #     raise ValueError(f"Scenario {scenario} does not contain radiobuttons")
             
-    @staticmethod
-    def all_scenario_radios(scenario):
-        if scenario in range(1, 6):
-            return (By.XPATH, f"(//*[@class = 'space-y-2'])[{scenario}]//input")
-        raise ValueError(f"Scenario {scenario} does not contain radiobuttons")
+    # @staticmethod
+    # def all_scenario_radios(scenario):
+    #     if scenario in range(1, 6):
+    #         return (By.XPATH, f"(//*[@class = 'space-y-2'])[{scenario}]//input")
+    #     raise ValueError(f"Scenario {scenario} does not contain radiobuttons")
 
 
 class WebTablePageLocators:
@@ -116,13 +130,30 @@ class WebTablePageLocators:
 
 class ButtonsPageLocators:
 
-    HOME_BUTTON = (By.ID, 'home')
-    LOCATION_BUTTON = (By.ID, 'position')
-    COLOR_BUTTON = (By.ID, 'color')
-    SIZE_BUTTON = (By.ID, 'property')
-    DISABLED_BUTTON = (By.CSS_SELECTOR, 'button[title="Disabled button"]')
-    HOLD_BUTTON = (By.XPATH, '//h2/ancestor::button')
-    HOLD_TEXT = (By.XPATH, './/h2')
+    # S01
+    HOME_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-navigate-home"]')
+    GO_HOME_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
+    # S02
+    LOCATION_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-get-coordinates"]')
+    GET_COORDINATES_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s02"]')
+    # S03
+    COLOR_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-get-color"]')
+    COLOR_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s03"]')
+    # S04
+    SIZE_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-get-size"]')
+    SIZE_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s04"]')
+    # S05
+    DISABLED_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-disabled"]')
+    DISABLED_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s05"]')
+    # S06
+    HOLD_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-click-hold"]')
+    HOLD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s06"]')
+    # S07
+    DOUBLE_CLICK_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-double-click"]')
+    DOUBLE_CLICK_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s07"]')
+    # S08
+    RIGHT_CLICK_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-right-click"]')
+    RIGHT_CLICK_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s08"]')
 
 
 class LinksPageLocators:
@@ -236,3 +267,56 @@ class AlertsDialogsPageLocators:
     DISMISS_BUTTON = (By.XPATH, '//div[@data-testid="dismiss-confirm-dialog"]//button[text()="Dismiss"]')
     
     DISMISS_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s08"]')
+
+
+class InputPageLocators:
+
+    # S01
+    MOVIE_FIELD = (By.CSS_SELECTOR, '[data-testid="input-movie-name"]')
+    SUBMIT_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-submit-movie"]')
+    MOVIE_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
+
+    # S02
+    APPEND_FIELD = (By.CSS_SELECTOR, '[data-testid="input-append"]')
+    APPEND_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s02"]')
+
+    # S03  
+    FIELD_TO_READ = (By.CSS_SELECTOR, '[data-testid="input-read-value"]')
+    READ_VALUE_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-read-value"]')
+    READ_VALUE_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s03"]')
+
+    # S04
+    FIELD_TO_CLEAR = (By.CSS_SELECTOR, '[data-testid="input-clear"]')
+    CLEAR_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-clear-field"]')
+    CLEAR_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s04"]')
+
+    # S05 
+    DISABLED_FIELD = (By.CSS_SELECTOR, '[data-testid="input-disabled"]')
+    DISABLED_FIELD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s05"]')
+
+    # S06
+    READONLY_FIELD = (By.CSS_SELECTOR, '[data-testid="input-readonly"]')
+    READONLY_FIELD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s06"]')
+
+
+class DropdownPageLocators:
+    # S01
+    FRUIT_DROPDOWN = (By.CSS_SELECTOR, '[data-testid="fruit-select"]')
+    FRUIT_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
+    # S02
+    COUNTRY_DROPDOWN = (By.CSS_SELECTOR, '[data-testid="country-select"]')
+    # S03
+    LANGUAGE_DROPDOWN = (By.CSS_SELECTOR, '[data-testid="language-select"]')
+    LANGUAGE_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s03"]')
+    # S04
+    SUPERHEROES_DROPDOWN = (By.CSS_SELECTOR, '[data-testid="hero-select"]')
+    # S05
+    PRIORITY_BUTTON = (By.XPATH, '//button[text()="Choose priority"]')
+    PRIORITY_LISTBOX = (By.CSS_SELECTOR, '[data-testid="priority-dropdown-list"]')
+    @staticmethod
+    def priority_option(priority):
+        return (By.CSS_SELECTOR, f'[data-priority-value="{priority}"]')
+    PRIORITY_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s05"]')
+    # S06
+    CITY_COMBOBOX = (By.ID, 'citySearch')
+    VISIBLE_CITY_LIST = (By.XPATH, '//ul[@data-testid="city-results"]//button/span[1]')

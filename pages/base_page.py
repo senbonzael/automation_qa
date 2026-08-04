@@ -1,3 +1,5 @@
+from selenium.webdriver import Keys
+
 from config import TIMEOUT, BASE_URL
 from selenium.webdriver.support.ui import WebDriverWait as wait
 from selenium.webdriver.support import expected_conditions as EC
@@ -5,7 +7,7 @@ from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.select import Select
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.chrome.webdriver import WebDriver
-from selenium.common.exceptions import InvalidSwitchToTargetException
+from selenium.common.exceptions import InvalidSwitchToTargetException, ElementNotInteractableException
 
 class BasePage:
 
@@ -20,6 +22,9 @@ class BasePage:
 
     def go_back(self):
         self.driver.back()
+
+    def refresh(self):
+        self.driver.refresh()
 
     @property
     def url(self):
@@ -79,14 +84,20 @@ class BasePage:
             error_message
         )
     
-    def element_contents_text(self, target_text, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+    def element_contains_text(self, target_text, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until(
             EC.text_to_be_present_in_element(locator, target_text),
             error_message
         )
+
+    def element_has_attribute(self, target_attribute, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+        return wait(self.driver, timeout).until(
+            EC.element_attribute_to_include(locator, target_attribute),
+            error_message
+        )
     
     def scroll_to_element(self, element: WebElement|tuple) -> None:   
-        if type(element) == tuple:
+        if isinstance(element, tuple):
             element = self.element_is_present(element)
         self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
         return element
@@ -131,3 +142,12 @@ class BasePage:
         wait(self.driver, timeout).until(
             lambda driver: driver.execute_script('return document.readyState') == 'complete'
         )
+
+    def press_tab(self):
+        self.action.send_keys(Keys.TAB).perform()
+
+    # НУЖЕН ЛИ ЭТОТ МЕТОД?
+    def is_element_enabled(self, element: WebElement|tuple) -> bool:
+        if isinstance(element, tuple):
+            element = self.element_is_present(element)
+        return element.is_enabled()
