@@ -154,8 +154,8 @@ class BasePage:
     def press_tab(self):
         self.action.send_keys(Keys.TAB).perform()
 
-    # НУЖЕН ЛИ ЭТОТ МЕТОД?
-    def is_element_enabled(self, element: WebElement|tuple) -> bool:
+    def click_outside_element(self, element: WebElement|tuple):
         if isinstance(element, tuple):
-            element = self.element_is_present(element)
-        return element.is_enabled()
+            element = self.element_is_visible(element)
+        x_offset = element.size['width']/2+10
+        self.action.move_to_element_with_offset(element, x_offset, 0).click().perform()

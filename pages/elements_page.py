@@ -2,7 +2,7 @@ from selenium.common import ElementNotInteractableException, TimeoutException
 from selenium.webdriver.common.keys import Keys
 from pages.base_page import BasePage
 from components.table import Table
-from locators.elements_locators import AlertsDialogsPageLocators, DropdownPageLocators, FormsPageLocators, InputPageLocators, IFramesPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
+from locators.elements_locators import AlertsDialogsPageLocators, DropdownPageLocators, FormsPageLocators, InputPageLocators, IFramesPageLocators, ModalWindowsPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
 from selenium.webdriver.support.color import Color
 import requests
 import random
@@ -313,33 +313,55 @@ class LinksPage(BasePage):
 
     def open(self):
         return super().open(self.PAGE_URL)
-    
-    def open_selenium_course_link(self) -> str:
-        selenium_course_link = self.element_is_present(self.locators.SELENIUM_COURSE_LINK)
-        link_href = selenium_course_link.get_attribute('href')
-        self.click_and_switch_to_new_tab(selenium_course_link)
-        return link_href
-    
+
+    def open_about_us_link(self):
+        self.element_is_clickable(self.locators.ABOUT_US_LINK).click()
+
+    @property
+    def about_us_link_url(self):
+        return self.element_is_present(self.locators.ABOUT_US_LINK).get_attribute('href')
+
+    @property
+    def about_us_link_target(self):
+        return self.element_is_present(self.locators.ABOUT_US_LINK).get_attribute('target')
+
+    def open_and_switch_to_selenium_course_link(self):
+        self.click_and_switch_to_new_tab(self.locators.SELENIUM_COURSE_LINK)
+
+    @property
+    def selenium_course_link_url(self):
+        return self.element_is_present(self.locators.SELENIUM_COURSE_LINK).get_attribute('href')
+
+    @property
+    def selenium_course_link_target(self):
+        return self.element_is_present(self.locators.SELENIUM_COURSE_LINK).get_attribute('target')
+
+    def get_broken_link_status_code(self):
+        link = self.element_is_present(self.locators.BROKEN_LINK).get_attribute('href')
+        return requests.get(link).status_code
+
+    def click_anchor_link(self):
+        self.element_is_clickable(self.locators.ANCHOR_LINK).click()
+
+    @property
+    def anchor_href(self):
+        return self.element_is_present(self.locators.ANCHOR_LINK).get_attribute('href')
+
     def click_status_code_button(self, status_code):
         button = self.element_is_clickable(self.locators.status_code_button(status_code))
         button.click()
-        return button
-    
-    @property
-    def status_message(self):
-        message = self.element_is_visible(self.locators.API_STATUS_CODE).text.strip(')').replace('Status Code: ', '').split(' (')
-        status = {
-            'code': message[0],
-            'text': message[1]
-        }
-        return status
-        
-    def get_broken_link_status_code(self):
-        link = self.element_is_present(self.locators.BROKEN_LINK)
-        link_href = link.get_attribute('href')
-        
-        return requests.get(link_href).status_code
+        return button.text
 
+    @property
+    def status(self):     
+        message = self.element_is_visible(self.locators.API_STATUS_CODE).text
+        code, text = message.strip(')').replace('Status Code: ', '').split(' (')
+
+        return  {
+                'code': code,
+                'text': text
+                }
+    
 
 class UploadPage(BasePage):
 
@@ -423,7 +445,7 @@ class DynamicWaitsPage(BasePage):
         self.element_is_clickable(self.locators.START_COUNTER_BUTTON).click()
 
     def wait_for_counter_to_reach_five(self):
-        return self.element_contents_text('5', self.locators.COUNTER, error_message='Counter did not reach 5')
+        return self.element_contains_text('5', self.locators.COUNTER, error_message='Counter did not reach 5')
     
     def click_arm_button(self):
         self.element_is_clickable(self.locators.ARM_BUTTON).click()
@@ -679,6 +701,7 @@ class IFramesPage(BasePage):
     def errors(self):
         return [error.text for error in self.elements_are_visible(self.locators.ERRORS)]
 
+
 class InputPage(BasePage):
 
     PAGE_URL = '/input-fields'
@@ -829,4 +852,90 @@ class DropdownPage(BasePage):
     @property
     def city_visible_options(self):
         return [option.text for option in self.elements_are_visible(self.locators.VISIBLE_CITY_LIST)]
-                
+
+
+class ModalWindowsPage(BasePage):
+    
+    PAGE_URL = '/modals'
+    locators = ModalWindowsPageLocators()
+
+    def __init__(self, driver):
+        super().__init__(driver)
+
+    def open(self):
+        return super().open(self.PAGE_URL)
+
+    def open_simple_modal(self):
+        self.element_is_clickable(self.locators.OPEN_SIMPLE_MODAL_BUTTON).click()
+
+    def close_simple_modal(self):
+        self.element_is_clickable(self.locators.SIMPLE_MODAL_CLOSE_BUTTON).click()
+
+    @property
+    def simple_modal_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.SIMPLE_MODAL, 5)
+            return True
+        except TimeoutException:
+            return False
+        
+    @property
+    def simple_modal_result_message(self):
+        return self.element_is_visible(self.locators.SIMPLE_MODAL_RESULT_MESSAGE).text
+
+    def open_hard_course_details(self):
+        self.element_is_clickable(self.locators.HARD_COURSE_CARD_DETAILS_BUTTON).click()
+
+    def close_hard_course_modal(self):
+        self.element_is_clickable(self.locators.CARD_MODAL_CLOSE_BUTTON).click()
+
+    @property
+    def hard_course_card_header(self):
+        return self.element_is_visible(self.locators.HARD_COURSE_CARD_HEADER).text
+
+    @property
+    def hard_course_modal_header(self):
+        return self.element_is_visible(self.locators.CARD_MODAL_HEADER).text
+
+    @property
+    def hard_course_modal_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.CARD_MODAL, 5)
+            return True
+        except TimeoutException:
+            return False
+        
+    @property
+    def card_modal_result_message(self):
+        return self.element_is_visible(self.locators.CARD_MODAL_RESULT_MESSAGE).text
+
+    def open_dynamic_modal(self):
+        self.element_is_clickable(self.locators.OPEN_DYNAMIC_MODAL_BUTTON).click()
+
+    def confirm_action(self):
+        self.element_is_clickable(self.locators.DYNAMIC_MODAL_CONFIRM_BUTTON).click()
+
+    @property
+    def dynamic_modal_result_message(self):
+        return self.element_is_visible(self.locators.DYNAMIC_MODAL_RESULT_MESSAGE).text
+
+    def open_challenge_modal(self):
+        self.element_is_clickable(self.locators.OPEN_CHALLENGE_MODAL_BUTTON).click()
+
+    def accept_terms(self):
+        self.element_is_clickable(self.locators.CHALLENGE_MODAL_ACCEPT_BUTTON).click()
+    
+    def click_outside_challenge_modal(self):
+        self.click_outside_element(self.locators.CHALLENGE_MODAL)
+
+    @property
+    def challenge_result_message(self):
+        return self.element_is_visible(self.locators.CHALLENGE_MODAL_RESULT_MESSAGE).text
+
+    @property
+    def challenge_modal_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.CHALLENGE_MODAL, 5)
+            return True
+        except TimeoutException:
+            return False
