@@ -15,3 +15,8 @@ class Person:
     bio:str = None
     interests:str = None
 
+@dataclass
+class Book:
+    name:str = None
+    author:str = None
+    genre:str = None

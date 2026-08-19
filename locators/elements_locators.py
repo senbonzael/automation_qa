@@ -2,61 +2,54 @@ from selenium.webdriver.common.by import By
 
 class FormsPageLocators:
 
-    # Required fields
+    # F01
+    EMAIL = (By.CSS_SELECTOR, '[data-testid="input-login-email"]')
+    EMAIL_ERROR = (By.CSS_SELECTOR, '[data-testid="error-login-email"]')
+    PASSWORD = (By.ID, 'login-password')
+    LOGIN_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-login-submit"]')
+    LOGIN_SUCCESS = (By.CSS_SELECTOR, '[data-testid="result-login"]')
+    LOGIN_RESET = (By.CSS_SELECTOR, '[data-testid="btn-login-reset"]')
+
+    # F02
     FIRST_NAME = (By.CSS_SELECTOR, '[data-testid="input-first-name"]')
     LAST_NAME = (By.CSS_SELECTOR, '[data-testid="input-last-name"]')
-    EMAIL = (By.CSS_SELECTOR, '[data-testid="input-email"]')
     PHONE = (By.CSS_SELECTOR, '[data-testid="input-phone"]')
+    PHONE_ERROR =(By.CSS_SELECTOR, '[data-testid="error-phone"]')
     DATE_OF_BIRTH = (By.CSS_SELECTOR, '[data-testid="input-dob"]')
-    
-    @staticmethod
-    def gender_radiobutton(gender_name:str):
-        """
-        Returns:
-            tuple: Selenium locator for the gender radio button
-        """
-        return (By.CSS_SELECTOR, f'[data-testid="radio-gender-{gender_name.lower()}"]')
-    
-    COUNTRY = (By.CSS_SELECTOR, 'select')
-    CITY = (By.CSS_SELECTOR, '[data-testid="input-city"]')
-    
-    PASSWORD = (By.CSS_SELECTOR, '[data-testid="input-password"]')
-    CONFIRM_PASSWORD = (By.CSS_SELECTOR, '[data-testid="input-confirm-password"]')
-    AGREE_CHECKBOX = (By.CSS_SELECTOR, '[data-testid="checkbox-terms"]')
+    GENDER_RADIOS = (By.CSS_SELECTOR, '[data-testid="radio-group-gender"] [name="gender"]')
+    SAVE_DETAILS_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-personal-submit"]')
+    DETAILS_SUCCESS = (By.CSS_SELECTOR, '[data-testid="result-personal"]')
 
-    # Bio
-    ABOUT_YOU = (By.CSS_SELECTOR, '[data-testid="textarea-bio"]')
-    
+    # F03
+    COUNTRY = (By.CSS_SELECTOR, '[data-testid="select-country"]')
+    CITY = (By.CSS_SELECTOR, '[data-testid="input-city"]')
+    SAVE_ADDRESS_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-address-submit"]')
+    ADDRESS_SUCCESS = (By.CSS_SELECTOR, '[data-testid="result-address"]')
+
+    # F04
+    INTERESTS_TITLES = (By.CSS_SELECTOR, '[data-testid="checkbox-group-interests"] label')
     @staticmethod
-    def interests_checkbox(checkbox_name:str):
+    def interests_checkbox(checkbox_title:str):
         """
         Returns:
             tuple: Selenium locator for the interest checkbox
         """
-        return (By.CSS_SELECTOR, f'[data-testid="checkbox-interest-{checkbox_name.lower()}"]')
+        return (By.CSS_SELECTOR, f'[data-testid="checkbox-interest-{checkbox_title.lower()}"]')
 
-    # Buttons    
+    SAVE_INTERESTS_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-interests-submit"]')
+    INTERESTS_SUCCESS = (By.CSS_SELECTOR, '[data-testid="result-interests"]')
+    INTERESTS_RESET = (By.CSS_SELECTOR, '[data-testid="btn-interests-reset"]')
+
+    # F05
+    ACCOUNT_PASSWORD = (By.CSS_SELECTOR, '[data-testid="input-password"]')
+    ACCOUNT_PASSWORD_ERROR = (By.CSS_SELECTOR, '[data-testid="error-password"]')
+    ACCOUNT_CONFIRM_PASSWORD = (By.CSS_SELECTOR, '[data-testid="input-confirm-password"]')
+    ACCOUNT_CONFIRM_PASSWORD_ERROR = (By.CSS_SELECTOR, '[data-testid="error-confirm-password"]')
+    AGREE_CHECKBOX = (By.CSS_SELECTOR, '[data-testid="checkbox-terms"]')
     SUBMIT_BUTTON = (By.CSS_SELECTOR, '[data-testid="submit-form-btn"]')
-    RESET_BUTTON = (By.CSS_SELECTOR, '[data-testid="reset-form-btn"]')
+    ACCOUNT_SETUP_SUBMITTED = (By.CSS_SELECTOR, '[data-testid="submitted-name"]')
 
-    # Success
-    SUCCESS_MESSAGE = (By.CSS_SELECTOR, '[data-testid="form-success-msg"]')
-    SUCCESS_MESSAGE_CONTENT = (By.CSS_SELECTOR, '[data-testid="form-success-msg"] #submittedName')
-
-    # Error messages  
-    FIRST_NAME_ERROR = (By.CSS_SELECTOR, '[data-testid="error-first-name"]')
-    LAST_NAME_ERROR = (By.CSS_SELECTOR, '[data-testid="error-last-name"]')
-    EMAIL_ERROR = (By.CSS_SELECTOR, '[data-testid="error-email"]')
-    PHONE_ERROR = (By.CSS_SELECTOR, '[data-testid="error-phone"]')
-    DATE_OF_BIRTH_ERROR = (By.CSS_SELECTOR, '[data-testid="error-dob"]')
-    GENDER_ERROR = (By.CSS_SELECTOR, '[data-testid="error-gender"]')
-
-    COUNTRY_ERROR = (By.CSS_SELECTOR, '[data-testid="error-country"]')
-    CITY_ERROR = (By.CSS_SELECTOR, '[data-testid="error-city"]')
-
-    PASSWORD_ERROR = (By.CSS_SELECTOR, '[data-testid="error-password"]')
-    CONFIRM_PASSWORD_ERROR = (By.CSS_SELECTOR, '[data-testid="error-confirm-password"]')
-    AGREE_CHECKBOX_ERROR = (By.CSS_SELECTOR, '[data-testid="error-terms"]')
+    ALERTS = (By.CSS_SELECTOR, 'span[role="alert"]')
 
 
 class MultiSelectLocators:
@@ -82,26 +75,6 @@ class RadioPageLocators:
     DISABLED_RADIOBUTTON = (By.CSS_SELECTOR, '[data-testid="radio-disabled"]')
     DISABLED_STATE_BUTTON = (By.XPATH, '//button[text()="Assert disabled state"]')
     DISABLED_STATE_MESSAGE = (By.CSS_SELECTOR, '[data-testid="result-s05"]')
-
-
-class WebTablePageLocators:
-
-    TABLE_SHOPPING = (By.ID, 'shopping')
-    TABLE_HANDLE = (By.ID, 'simpletable')
-    TABLE_SORTABLE = (By.XPATH, '(//table)[3]')
-
-    TABLES = {
-        1:TABLE_SHOPPING,
-        2:TABLE_HANDLE,
-        3:TABLE_SORTABLE,
-    }
-
-    HEADERS = (By.XPATH, './/thead//th')
-    ROWS = (By.XPATH, './/tbody//tr')
-    CELLS = (By.XPATH, './/td')
-    FOOTERS = (By.XPATH, './/tfoot//td')
-
-    CHECKBOX = (By.XPATH, './/input')
 
 
 class ButtonsPageLocators:
@@ -376,4 +349,50 @@ class ModalWindowsPageLocators:
     CHALLENGE_MODAL = (By.CSS_SELECTOR, '[data-testid="scenario-modal-challenge"] [role="dialog"]')
     CHALLENGE_MODAL_ACCEPT_BUTTON = (By.CSS_SELECTOR, '[aria-label="Accept terms"]')
     CHALLENGE_MODAL_RESULT_MESSAGE = (By.CSS_SELECTOR, '[data-testid="result-s04"]')
- 
+
+
+class DataTablePageLocators:
+
+    HEADERS = (By.CSS_SELECTOR, '[data-testid="table-head"] th')
+    ROWS = (By.CSS_SELECTOR, '[data-testid="book-row"]') 
+    PAGES = (By.CSS_SELECTOR, '[data-testid^="pagination-page"]')
+    @staticmethod
+    def cell(row_num, column_num):
+        return (By.XPATH, f'((//tbody[@data-testid="table-body"]//tr)[{row_num}]//td)[{column_num}]')
+    @staticmethod
+    def column(column_num):
+        return (By.XPATH, f'//tbody[@data-testid="table-body"]//td[{column_num}]')
+    @staticmethod
+    def row(row_num):
+        return (By.XPATH, f'//tbody[@data-testid="table-body"]//tr[{row_num}]')
+    @staticmethod
+    def header(column_num):
+        return (By.XPATH, f'//thead[@data-testid="table-head"]//th[{column_num}]')
+    @staticmethod
+    def page(page_num):
+        return (By.CSS_SELECTOR, f'[data-testid="pagination-page-{page_num}"]')
+    BOOKS_COUNT = (By.CSS_SELECTOR, '[data-testid="row-count"]')
+    SEARCH = (By.CSS_SELECTOR, '[data-testid="table-search"]')
+
+
+    ADD_BOOK_BUTTON = (By.CSS_SELECTOR, '[data-testid="btn-add-book"]')
+    NEW_BOOK_DIALOG = (By.CSS_SELECTOR, '[data-testid="add-book-dialog"]')
+    NEW_BOOK_NAME = (By.CSS_SELECTOR, '[data-testid="add-input-book-name"]')
+    NEW_BOOK_AUTHOR = (By.CSS_SELECTOR, '[data-testid="add-input-book-author"]')
+    NEW_BOOK_GENRE = (By.CSS_SELECTOR, '[data-testid="add-select-genre"]')
+    SAVE_NEW_BOOK = (By.CSS_SELECTOR, '[data-testid="add-dialog-save"]')
+
+
+    @staticmethod
+    def edit_button(row_num):
+        return (By.XPATH, f'//tbody[@data-testid="table-body"]//tr[{row_num}]//button[@data-testid="btn-edit-book"]')
+    EDIT_DIALOG = (By.CSS_SELECTOR, '[data-testid="edit-book-dialog"]')
+    EDIT_BOOK_NAME = (By.CSS_SELECTOR, '[data-testid="edit-input-book-name"]')
+    EDIT_BOOK_SAVE = (By.CSS_SELECTOR, '[data-testid="edit-dialog-save"]')
+
+
+    @staticmethod
+    def delete_button(row_num):
+        return (By.XPATH, f'//tbody[@data-testid="table-body"]//tr[{row_num}]//button[text()="Delete"]')
+    DELETE_DIALOG = (By.CSS_SELECTOR, '[data-testid="delete-book-dialog"]')
+    CONFIRM_DELETE = (By.XPATH, '//div[@data-testid="delete-book-dialog"]//button[text()="Delete"]')

@@ -1,8 +1,7 @@
 from selenium.common import ElementNotInteractableException, TimeoutException
 from selenium.webdriver.common.keys import Keys
 from pages.base_page import BasePage
-from components.table import Table
-from locators.elements_locators import AlertsDialogsPageLocators, DropdownPageLocators, FormsPageLocators, InputPageLocators, IFramesPageLocators, ModalWindowsPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, WebTablePageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
+from locators.elements_locators import AlertsDialogsPageLocators, DataTablePageLocators, DropdownPageLocators, FormsPageLocators, InputPageLocators, IFramesPageLocators, ModalWindowsPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
 from selenium.webdriver.support.color import Color
 import requests
 import random
@@ -20,58 +19,171 @@ class FormsPage(BasePage):
     def open(self):
         return super().open(self.PAGE_URL)
 
+    # F01
+    def enter_email(self, email=None):
+        self.element_is_clickable(self.locators.EMAIL).send_keys(email)
+
+    def enter_password(self, password=None):
+        self.element_is_clickable(self.locators.PASSWORD).send_keys(password)
+
+    def login(self):
+        self.element_is_clickable(self.locators.LOGIN_BUTTON).click()
+
+    def reset_login(self):
+        self.element_is_clickable(self.locators.LOGIN_RESET).click()
+
+    @property
+    def entered_email(self):
+        return self.element_is_visible(self.locators.EMAIL).get_attribute('value')
+
+    @property
+    def entered_password(self):
+        return self.element_is_visible(self.locators.PASSWORD).get_attribute('value')
+
+    @property
+    def login_success_message(self):
+        try:
+            return self.element_is_visible(self.locators.LOGIN_SUCCESS).text
+        except TimeoutException:
+            return None
+
+    @property
+    def email_error(self):
+        try:
+            return self.element_is_visible(self.locators.EMAIL_ERROR).text
+        except TimeoutException:
+            return None
+
+    # F02
+    def enter_phone(self, phone):
+        self.element_is_clickable(self.locators.PHONE).send_keys(phone) 
+
+    def fill_details_form_fields(self, person):
+        self.element_is_clickable(self.locators.FIRST_NAME).send_keys(person.first_name)
+        self.element_is_clickable(self.locators.LAST_NAME).send_keys(person.last_name)
+        self.enter_phone(person.phone)
+        self.element_is_clickable(self.locators.DATE_OF_BIRTH).send_keys(person.date_of_birth)
+        gender = random.choice(self.elements_are_present(self.locators.GENDER_RADIOS))
+        self.element_is_clickable(gender).click()
+
+    def save_details(self):
+        self.element_is_clickable(self.locators.SAVE_DETAILS_BUTTON).click()
+
+    @property
+    def entered_first_name(self):
+        return self.element_is_visible(self.locators.FIRST_NAME).get_attribute('value')
+
+    @property
+    def entered_last_name(self):
+        return self.element_is_visible(self.locators.LAST_NAME).get_attribute('value')
+
+    @property
+    def details_success_message(self):
+        try:
+            return self.element_is_visible(self.locators.DETAILS_SUCCESS).text
+        except TimeoutException:
+            return None
+
+    @property
+    def phone_error(self):
+        try:
+            return self.element_is_visible(self.locators.PHONE_ERROR).text
+        except TimeoutException:
+            return None
+
+    # F03
+    def fill_address_form_fields(self, person):
+        dropdown = self.dropdown(self.locators.COUNTRY)
+        dropdown.select_by_visible_text(random.choice([country.text for country in dropdown.options[1:]]))
+        self.element_is_clickable(self.locators.CITY).send_keys(person.city)
+
+    def save_address(self):
+        self.element_is_clickable(self.locators.SAVE_ADDRESS_BUTTON).click()
+
+    @property
+    def entered_city(self):
+        return self.element_is_visible(self.locators.CITY).get_attribute('value')
+
+    @property
+    def selected_country(self):
+        return self.dropdown(self.locators.COUNTRY).first_selected_option.text
+
+    @property
+    def address_success_message(self):
+        try:
+            return self.element_is_visible(self.locators.ADDRESS_SUCCESS).text
+        except TimeoutException:
+            return None
+
+    # F04
+    def select_random_interests(self):
+        interests = [interest.text for interest in self.elements_are_visible(self.locators.INTERESTS_TITLES)]
+        interests_to_select = random.choices(interests, k=random.randrange(1, len(interests)+1))
+        for item in interests_to_select:
+            self.element_is_clickable(self.locators.interests_checkbox(item)).click()
+
+    def save_interests(self):
+        self.element_is_clickable(self.locators.SAVE_INTERESTS_BUTTON).click()
+
+    def reset_interests(self):
+        self.element_is_clickable(self.locators.INTERESTS_RESET).click()
+
+    @property
+    def selected_interests(self):
+        all_interests = self.elements_are_present(self.locators.INTERESTS_TITLES)
+        return [interest.text for interest in all_interests if self.element_is_clickable(self.locators.interests_checkbox(interest.text)).is_selected()]
+
+    @property
+    def interests_success_message(self):
+        try:
+            return self.element_is_visible(self.locators.INTERESTS_SUCCESS).text
+        except TimeoutException:
+            return None
+
+    # F05
+    def enter_account_password(self, password):
+        self.element_is_clickable(self.locators.ACCOUNT_PASSWORD).send_keys(password)
+
+    def enter_account_confirm_password(self, password):
+        self.element_is_clickable(self.locators.ACCOUNT_CONFIRM_PASSWORD).send_keys(password)
+
+    def check_agree(self):
+        self.element_is_clickable(self.locators.AGREE_CHECKBOX).click()
+
     def submit(self):
         self.element_is_clickable(self.locators.SUBMIT_BUTTON).click()
 
-    def choose_country(self, country_name:str = None):
-        """Select a country from the Country dropdown.
-
-        If no country is provided, or the provided country does not exist,
-        a random country will be selected instead.
-
-        Args:
-            country_name (str | None): Country name in English.
-        """
-        dropdown = self.dropdown(self.locators.COUNTRY)
-        country_name = country_name.lower() if country_name else None
-        # The demo site does not select the already
-        # selected default option (India).
-        all_options = [option.get_attribute('value') for option in dropdown.options if option.get_attribute('value') != 'india']
-
-        if country_name in all_options:
-            dropdown.select_by_value(country_name)
-        else:
-            dropdown.select_by_value(random.choice(all_options))
-
-
-    def choose_interests(self, person):
-        for interest in person.interests:
-            self.element_is_visible(self.locators.interests_checkbox(interest)).click()
-
-    def fill_all_required_fields(self, person):
-        self.element_is_visible(self.locators.FIRST_NAME).send_keys(person.first_name)
-        self.element_is_visible(self.locators.LAST_NAME).send_keys(person.last_name)
-        self.element_is_visible(self.locators.EMAIL).send_keys(person.email)
-        self.element_is_visible(self.locators.PHONE).send_keys(person.phone)
-        self.element_is_visible(self.locators.DATE_OF_BIRTH).send_keys(person.date_of_birth)
-        self.element_is_visible(self.locators.gender_radiobutton(person.gender)).click()
-        self.choose_country(person.country)
-        self.element_is_visible(self.locators.CITY).send_keys(person.city)
-        self.element_is_visible(self.locators.PASSWORD).send_keys(person.password)
-        self.element_is_visible(self.locators.CONFIRM_PASSWORD).send_keys(person.password)
-        self.element_is_visible(self.locators.AGREE_CHECKBOX).click()
-
-    def fill_not_required_fields(self, person):
-        self.element_is_visible(self.locators.ABOUT_YOU).send_keys(person.bio)
-        self.choose_interests(person)
-
-    def fill_all_fields(self, person):
-        self.fill_all_required_fields(person)
-        self.fill_not_required_fields(person)
+    @property
+    def account_setup_success_message(self):
+        try:
+            return self.element_is_visible(self.locators.ACCOUNT_SETUP_SUBMITTED).text
+        except TimeoutException:
+            return None
 
     @property
-    def success_message(self):
-        return self.element_is_present(self.locators.SUCCESS_MESSAGE)
+    def account_password_error(self):
+        try:
+            return self.element_is_visible(self.locators.ACCOUNT_PASSWORD_ERROR).text
+        except TimeoutException:
+            return None
+
+    @property
+    def confirm_password_error(self):
+        try:
+            return self.element_is_visible(self.locators.ACCOUNT_CONFIRM_PASSWORD_ERROR).text
+        except TimeoutException:
+            return None
+
+    def submit_all_forms(self):
+        self.login()
+        self.save_details()
+        self.save_address()
+        self.save_interests()
+        self.submit()
+
+    @property
+    def all_alerts(self):
+        return [alert.text for alert in self.elements_are_visible(self.locators.ALERTS)]
 
 
 class MultiSelectPage(BasePage):
@@ -167,30 +279,6 @@ class RadioPage(BasePage):
         except TimeoutException:
             pass
    
-
-class WebTablePage(BasePage):
-
-    locators = WebTablePageLocators()
-
-    def __init__(self, driver):
-        super().__init__(driver)
-
-    def open(self):
-        return self.driver.get('https://letcode.in/table/')
-    
-    def get_table(self, table_num):
-        tables = self.locators.TABLES
-        if table_num in tables.keys():
-            return Table(self.element_is_present(tables[table_num]))
-        raise IndexError(f"There's no table №{table_num}")
-
-    def click_header_to_sort(self, col_num):
-        header = self.element_is_present(self.locators.TABLE_SORTABLE).find_elements(*self.locators.HEADERS)[col_num-1]
-        self.element_is_clickable(header).click()
-
-    def get_checkbox_in_cell(self, cell):
-        return self.element_is_clickable(cell.find_element(*self.locators.CHECKBOX))
-
 
 class ButtonsPage(BasePage):
 
@@ -939,3 +1027,110 @@ class ModalWindowsPage(BasePage):
             return True
         except TimeoutException:
             return False
+
+
+class DataTablePage(BasePage):
+
+    PAGE_URL = '/data-table'
+    locators = DataTablePageLocators()
+    
+    def __init__(self, driver):
+        super().__init__(driver)
+    
+    def open(self):
+        return super().open(self.PAGE_URL)
+
+    @property
+    def all_headers(self):
+        headers = self.elements_are_visible(self.locators.HEADERS)
+        return [header.text.split('\n')[0] for header in headers]
+
+    def cell(self, row_num, column_num):
+        return self.element_is_visible(self.locators.cell(row_num, column_num), error_message='No such cell').text
+        
+    def row(self, row_num):
+        return self.element_is_visible(self.locators.row(row_num), error_message='No such row').text
+
+    def column(self, column_num):
+        column_cells = self.elements_are_visible(self.locators.column(column_num), error_message='No such column')
+        return [cell.text for cell in column_cells]
+
+    def count_rows(self):
+        try:
+            return len(self.elements_are_visible(self.locators.ROWS))
+        except TimeoutException:
+            return 0
+
+    @property
+    def books_count(self):
+        return int(self.element_is_visible(self.locators.BOOKS_COUNT).text.split()[0])
+        
+    def table_search(self, text):
+        self.element_is_clickable(self.locators.SEARCH).send_keys(text)
+
+    def count_pages(self):
+        return len(self.elements_are_visible(self.locators.PAGES))
+    
+    def go_to_page(self, page_num):
+        self.element_is_clickable(self.locators.page(page_num), error_message='No such page').click()
+
+    def page_is_current(self, page_num):
+        return self.element_is_visible(self.locators.page(page_num)).get_attribute('aria-current') == 'page'
+        
+    def sort(self, column_num):
+        self.element_is_clickable(self.locators.header(column_num), error_message='Can\'t sort by this column').click()
+
+    def column_sort_type(self, column_num):
+        return self.element_is_visible(self.locators.header(column_num)).get_attribute('aria-sort') 
+
+    def edit_row(self, row_num):
+        self.element_is_clickable(self.locators.edit_button(row_num), error_message='No such row').click()
+
+    @property
+    def edit_dialog_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.EDIT_DIALOG)
+            return True
+        except TimeoutException:
+            return False
+
+    def edit_book_name(self, new_book_name):
+        name_input = self.element_is_clickable(self.locators.EDIT_BOOK_NAME)
+        name_input.clear()
+        name_input.send_keys(new_book_name)
+
+    def save_changes(self):
+        self.element_is_clickable(self.locators.EDIT_BOOK_SAVE).click()
+
+    def add_new_book(self):
+        self.element_is_clickable(self.locators.ADD_BOOK_BUTTON).click()
+
+    @property
+    def new_book_dialog_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.NEW_BOOK_DIALOG)
+            return True
+        except TimeoutException:
+            return False
+
+    def fill_new_book_required_fields(self, book):
+        self.element_is_clickable(self.locators.NEW_BOOK_NAME).send_keys(book.name)
+        self.element_is_clickable(self.locators.NEW_BOOK_AUTHOR).send_keys(book.author)
+        self.dropdown(self.locators.NEW_BOOK_GENRE).select_by_visible_text(book.genre)
+
+    def save_new_book(self):
+        self.element_is_clickable(self.locators.SAVE_NEW_BOOK).click()
+
+    def delete_row(self, row_num):
+        self.element_is_clickable(self.locators.delete_button(row_num), error_message='No such row').click()
+
+    @property
+    def delete_dialog_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.DELETE_DIALOG)
+            return True
+        except TimeoutException:
+            return False
+
+    def confirm_delete(self):
+        self.element_is_clickable(self.locators.CONFIRM_DELETE).click()

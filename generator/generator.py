@@ -1,4 +1,4 @@
-from data.data import Person
+from data.data import Person, Book
 from faker import Faker
 from config import TEST_FILES
 import random
@@ -15,11 +15,10 @@ def generated_person():
         email=fake.email(),
         phone=fake.password(length=10, upper_case=False, lower_case=False, special_chars=False),
         date_of_birth=fake.date_of_birth(minimum_age=18, maximum_age=96).strftime('%d%m%Y'),
-        gender=random.choice(['male', 'female', 'other']),
+        gender=random.choice(['male', 'female']),
         country=fake.country(),
         city=fake.city(),
         password=fake.password(10),
-        bio=fake.text(),
         interests=random.choices(['selenium', 'playwright', 'cypress', 'appium', 'jest'], k=random.randrange(1, 6))
     )
 
@@ -30,3 +29,10 @@ def generated_file_info():
 
     return path, text 
 
+
+def generated_book():
+    return Book(
+        name = fake.catch_phrase(),
+        author = fake.name_male(),
+        genre = random.choice(['Technology', 'Fantasy', 'Science Fiction', 'Dystopian', 'Fiction', 'Non-Fiction'])
+    )

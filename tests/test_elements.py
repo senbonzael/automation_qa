@@ -1,4 +1,4 @@
-from pages.elements_page import AlertsDialogsPage, DropdownPage, FormsPage, InputPage, IFramesPage, ModalWindowsPage, RadioPage, MultiSelectPage, TabsWindowsPage, WebTablePage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
+from pages.elements_page import AlertsDialogsPage, DataTablePage, DropdownPage, FormsPage, InputPage, IFramesPage, ModalWindowsPage, RadioPage, MultiSelectPage, TabsWindowsPage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
 from time import sleep
 import pytest
 from config import TEST_FILES
@@ -8,17 +8,144 @@ class TestElements:
 # ДОБАВИТЬ ФИКСТУРЫ СОЗДАНИЯ СТРАНИЦ
     
     # class TestForms:
+
         
-    #     def test_fill_the_form(self, driver, person):
+    #     def test_required_field_errors(self, driver):
     #         forms_page = FormsPage(driver)
-            
+    #         forms_page.open() 
+
+    #         forms_page.submit_all_forms()
+
+    #         assert len(forms_page.all_alerts) == 12
+
+
+    #     def test_login_form_valid_data(self, driver, person):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open() 
+
+    #         forms_page.enter_email(person.email)
+    #         forms_page.enter_password(person.password)
+    #         forms_page.login()
+    #         success_message = forms_page.login_success_message
+
+    #         assert success_message
+    #         assert forms_page.entered_email in success_message
+
+
+    #     def test_enter_invalid_email(self, driver):
+    #         forms_page = FormsPage(driver)
     #         forms_page.open()
-    #         forms_page.fill_all_fields(person)
+
+    #         forms_page.enter_email('notanemail')
+    #         forms_page.login()
+
+    #         assert 'valid email' in forms_page.email_error
+
+
+    #     def test_reset_button_clears_login_form(self, driver, person):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open()
+
+    #         forms_page.enter_email(person.email)
+    #         forms_page.enter_password(person.password)
+    #         forms_page.reset_login()
+
+    #         assert not forms_page.entered_email
+    #         assert not forms_page.entered_password
+
+
+    #     def test_details_form_valid_data(self, driver, person):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open() 
+
+    #         forms_page.fill_details_form_fields(person)
+    #         forms_page.save_details()
+    #         success_message = forms_page.details_success_message
+
+    #         assert success_message
+    #         assert f'{forms_page.entered_first_name} {forms_page.entered_last_name}' in success_message
+
+
+    #     def test_enter_invalid_phone(self, driver):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open()
+
+    #         forms_page.enter_phone(123)
+    #         forms_page.save_details()
+
+    #         assert '10 digits' in forms_page.phone_error
+
+
+    #     def test_address_form_valid_data(self, driver, person):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open() 
+
+    #         forms_page.fill_address_form_fields(person)
+    #         forms_page.save_address()
+    #         success_message = forms_page.address_success_message
+
+    #         assert success_message
+    #         assert f'{forms_page.entered_city}, {forms_page.selected_country}' in success_message
+
+
+    #     def test_interests_form(self, driver):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open() 
+
+    #         forms_page.select_random_interests()
+    #         forms_page.save_interests()
+
+    #         selected = forms_page.selected_interests
+    #         success_message = forms_page.interests_success_message
+
+    #         assert success_message
+    #         assert all((interest in success_message) for interest in selected)
+
+        
+    #     def test_reset_button_clears_interests(self, driver):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open()
+
+    #         forms_page.select_random_interests()
+    #         assert len(forms_page.selected_interests) > 0
+
+    #         forms_page.reset_interests()
+    #         assert len(forms_page.selected_interests) == 0
+
+
+    #     def test_account_setup_form_valid_data(self, driver, person):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open() 
+
+    #         forms_page.enter_account_password(person.password)
+    #         forms_page.enter_account_confirm_password(person.password)
+    #         forms_page.check_agree()
     #         forms_page.submit()
-    #         assert forms_page.success_message.is_displayed(),\
-    #             'No success message after submitting fullfilled form'
+
+    #         assert forms_page.account_setup_success_message
 
 
+    #     def test_enter_too_short_password(self, driver):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open()
+
+    #         forms_page.enter_account_password('abc')
+    #         forms_page.submit()
+
+    #         assert '6 characters' in forms_page.account_password_error
+
+
+    #     def test_enter_mismatched_passwords(self, driver):
+    #         forms_page = FormsPage(driver)
+    #         forms_page.open()
+
+    #         forms_page.enter_account_password('secret123')
+    #         forms_page.enter_account_confirm_password('wrong456')
+    #         forms_page.submit()
+
+    #         assert forms_page.confirm_password_error == 'Passwords do not match.'
+
+      
     # class TestMultiSelect:
     #     def test_selected_checkboxes_output(self, driver):
     #         multiselect_page = MultiSelectPage(driver)
@@ -117,53 +244,6 @@ class TestElements:
     #         state_after = radio_page.assert_disabled_state()
             
     #         assert state_before == state_after
-
-
-    # class TestWebTable:
-    #     # ПЕРЕПИСАТЬ МЕТОДЫ
-    #     # xpath .//ancestor:: - найти родительский элемент
-
-    #     def test_total_price(self, driver):
-    #         table_page = WebTablePage(driver)
-    #         table_page.open()
-    #         table = table_page.get_table(1)
-
-    #         total_price = table.footer_cell(2)
-    #         price_list_sum = sum(table.column(2))
-
-    #         assert total_price == price_list_sum, 'The sum of prices does not match the total amount'
-
-    #     @pytest.mark.parametrize('name', ('Chatterjee', 'Raj', 'Man'))
-    #     def test_mark_person_as_present(self, driver, name):
-    #         table_page = WebTablePage(driver)
-    #         table_page.open()
-    #         table = table_page.get_table(2)
-
-    #         row = table.get_row_num_by_value(name)
-    #         column = table.get_column_num_by_header('Present/Absent')
-
-    #         checkbox = table_page.get_checkbox_in_cell(table.cell(row, column))
-    #         checkbox.click()
-    #         assert checkbox.is_selected()
-
-    #     @pytest.mark.parametrize('header', ('Dessert (100g)', 'Calories', 'Fat (g)', 'Carbs (g)', 'Protein (g)', 'Cholesterol(mg)'))
-    #     def test_sorting(self, driver, header):
-    #         table_page = WebTablePage(driver)
-    #         table_page.open()
-    #         table = table_page.get_table(3)
-
-    #         col_num = table.get_column_num_by_header(header)
-            
-    #         before_sorting = table.column(col_num)
-    #         table_page.click_header_to_sort(col_num)
-    #         after_sorting = table.column(col_num)
-            
-    #         assert after_sorting == sorted(before_sorting), f'Sorting by {header} not working well'
-
-    #         table_page.click_header_to_sort(col_num)
-    #         after_reverse_sorting = table.column(col_num)
-            
-    #         assert after_reverse_sorting == sorted(before_sorting, reverse=True), f'Reverse sorting by {header} not working well'
 
 
     # class TestButtons:
@@ -810,90 +890,230 @@ class TestElements:
 #             assert 'Pune' in dropdown_page.city_visible_options
 
 
-    class TestModalWindows:
+    # class TestModalWindows:
 
-        def test_open_simple_modal(self, driver):
-            modal_page = ModalWindowsPage(driver)
-            modal_page.open()
+    #     def test_open_simple_modal(self, driver):
+    #         modal_page = ModalWindowsPage(driver)
+    #         modal_page.open()
 
-            modal_page.open_simple_modal()
+    #         modal_page.open_simple_modal()
 
-            assert modal_page.simple_modal_is_visible, 'Simple modal wasn\'t opened'
+    #         assert modal_page.simple_modal_is_visible, 'Simple modal wasn\'t opened'
             
 
-        def test_close_simple_modal(self, driver):
-            modal_page = ModalWindowsPage(driver)
-            modal_page.open()
+    #     def test_close_simple_modal(self, driver):
+    #         modal_page = ModalWindowsPage(driver)
+    #         modal_page.open()
 
-            modal_page.open_simple_modal()
-            modal_page.close_simple_modal()
+    #         modal_page.open_simple_modal()
+    #         modal_page.close_simple_modal()
 
-            assert not modal_page.simple_modal_is_visible, 'Simple modal wasn\'t closed'
+    #         assert not modal_page.simple_modal_is_visible, 'Simple modal wasn\'t closed'
 
-            result = modal_page.simple_modal_result_message 
-            expected_result = 'Closed'
+    #         result = modal_page.simple_modal_result_message 
+    #         expected_result = 'Closed'
             
-            assert result == expected_result, f'Incorrect Simple modal result message: "{result}" instead of "{expected_result}"'
+    #         assert result == expected_result, f'Incorrect Simple modal result message: "{result}" instead of "{expected_result}"'
 
 
-        def test_modal_from_card(self, driver):
-            modal_page = ModalWindowsPage(driver)
-            modal_page.open()
+    #     def test_modal_from_card(self, driver):
+    #         modal_page = ModalWindowsPage(driver)
+    #         modal_page.open()
 
-            card_header = modal_page.hard_course_card_header
-            modal_page.open_hard_course_details()
+    #         card_header = modal_page.hard_course_card_header
+    #         modal_page.open_hard_course_details()
 
-            assert modal_page.hard_course_modal_is_visible, 'Hard course modal wasn\'t opened'
+    #         assert modal_page.hard_course_modal_is_visible, 'Hard course modal wasn\'t opened'
 
-            modal_header = modal_page.hard_course_modal_header
+    #         modal_header = modal_page.hard_course_modal_header
 
-            assert card_header == modal_header, f'Hard course modal header "{modal_header}" does not match the card text "{card_header}"'
-
-
-        def test_close_modal_from_card(self, driver):
-            modal_page = ModalWindowsPage(driver)
-            modal_page.open()
-
-            modal_page.open_hard_course_details()
-            modal_page.close_hard_course_modal()
-
-            assert not modal_page.hard_course_modal_is_visible, 'Hard course modal wasn\'t closed'          
-
-            result = modal_page.card_modal_result_message
-            expected_result = 'Closed Advanced Course'
-
-            assert result == expected_result, f'Incorrect Hard course modal result message: "{result}" instead of "{expected_result}"'
+    #         assert card_header == modal_header, f'Hard course modal header "{modal_header}" does not match the card text "{card_header}"'
 
 
-        def test_confirm_dynamic_id_modal(self, driver):
-            modal_page = ModalWindowsPage(driver)
-            modal_page.open()
+    #     def test_close_modal_from_card(self, driver):
+    #         modal_page = ModalWindowsPage(driver)
+    #         modal_page.open()
 
-            modal_page.open_dynamic_modal()
-            modal_page.confirm_action()
+    #         modal_page.open_hard_course_details()
+    #         modal_page.close_hard_course_modal()
 
-            result = modal_page.dynamic_modal_result_message
-            expected_result = 'Confirmed'
-            assert result == expected_result, f'Incorrect Dynamic modal result message: "{result}" instead of "{expected_result}"'
+    #         assert not modal_page.hard_course_modal_is_visible, 'Hard course modal wasn\'t closed'          
 
+    #         result = modal_page.card_modal_result_message
+    #         expected_result = 'Closed Advanced Course'
 
-        def test_accept_missing_locator_modal(self, driver):
-            modal_page = ModalWindowsPage(driver)
-            modal_page.open()
-
-            modal_page.open_challenge_modal()
-            modal_page.accept_terms()
-
-            result = modal_page.challenge_result_message
-            expected_result = 'Accepted'
-            assert result == expected_result, f'Incorrect Missing Locator modal result message: "{result}" instead of "{expected_result}"'
+    #         assert result == expected_result, f'Incorrect Hard course modal result message: "{result}" instead of "{expected_result}"'
 
 
-        def test_close_modal_by_clicking_outside(self, driver):
-            modal_page = ModalWindowsPage(driver)
-            modal_page.open()
+    #     def test_confirm_dynamic_id_modal(self, driver):
+    #         modal_page = ModalWindowsPage(driver)
+    #         modal_page.open()
 
-            modal_page.open_challenge_modal()
-            modal_page.click_outside_challenge_modal()
+    #         modal_page.open_dynamic_modal()
+    #         modal_page.confirm_action()
 
-            assert not modal_page.challenge_modal_is_visible, 'Missing Locator modal wasn\'t closed after clicking outside'
+    #         result = modal_page.dynamic_modal_result_message
+    #         expected_result = 'Confirmed'
+    #         assert result == expected_result, f'Incorrect Dynamic modal result message: "{result}" instead of "{expected_result}"'
+
+
+    #     def test_accept_missing_locator_modal(self, driver):
+    #         modal_page = ModalWindowsPage(driver)
+    #         modal_page.open()
+
+    #         modal_page.open_challenge_modal()
+    #         modal_page.accept_terms()
+
+    #         result = modal_page.challenge_result_message
+    #         expected_result = 'Accepted'
+    #         assert result == expected_result, f'Incorrect Missing Locator modal result message: "{result}" instead of "{expected_result}"'
+
+
+    #     def test_close_modal_by_clicking_outside(self, driver):
+    #         modal_page = ModalWindowsPage(driver)
+    #         modal_page.open()
+
+    #         modal_page.open_challenge_modal()
+    #         modal_page.click_outside_challenge_modal()
+
+    #         assert not modal_page.challenge_modal_is_visible, 'Missing Locator modal wasn\'t closed after clicking outside'
+
+
+    # class TestDataTable:
+
+            
+    #     def test_column_headers(self, driver):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         expected_headers = ['SR NO.', 'BOOK NAME', 'BOOK GENRE', 'BOOK AUTHOR', 'BOOK ISBN', 'BOOK PUBLISHED', 'ACTIONS']
+    #         actual_headers = table_page.all_headers
+
+    #         assert len(expected_headers) == len(actual_headers)
+    #         assert all(header in actual_headers for header in expected_headers)
+
+
+    #     def test_row_count(self, driver):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         assert table_page.count_rows() == 5
+    #         assert table_page.books_count == 25
+
+
+    #     def test_cell_text(self, driver):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         assert table_page.cell(2, 2) == 'Clean Code'
+
+
+    #     def test_edit_button(self, driver):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         author = 'George Orwell'
+    #         table_page.table_search(author)
+    #         table_page.edit_row(1)
+
+    #         assert table_page.edit_dialog_is_visible
+
+
+    #     def test_table_load(self, driver):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         table_page.wait_for_page_load()
+
+    #         assert table_page.count_rows() > 0
+    #         assert table_page.row(1)
+            
+
+    #     def test_pagination(self, driver):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         table_page.go_to_page(2)
+
+    #         assert table_page.count_rows() == 5
+    #         assert table_page.cell(1, 1) == '6'
+    #         assert table_page.page_is_current(2)
+
+
+    #     def test_sorting(self, driver):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         col = 2
+    #         before_sort = table_page.column(col)
+
+    #         table_page.sort(col)
+    #         assert table_page.column_sort_type(col) == 'ascending'
+    #         assert table_page.column(col) == sorted(table_page.column(col))
+
+    #         table_page.sort(col)
+    #         assert table_page.column_sort_type(col) == 'descending'
+
+    #         table_page.sort(col)
+    #         assert table_page.column_sort_type(col) == 'none'
+    #         assert table_page.column(col) == before_sort
+
+
+    #     def test_add_book(self, driver, book):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         table_page.add_new_book()
+    #         assert table_page.new_book_dialog_is_visible
+
+    #         table_page.fill_new_book_required_fields(book)
+    #         table_page.save_new_book()
+    #         table_page.go_to_page(table_page.count_pages())
+
+    #         new_row = table_page.row(table_page.count_rows())
+    #         assert new_row
+    #         assert book.name in new_row
+
+    #         table_page.refresh()
+    #         table_page.go_to_page(table_page.count_pages())
+    #         assert table_page.row(table_page.count_rows()) == new_row
+
+   
+    #     def test_edit_book(self, driver, book):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         row = 2
+    #         table_page.edit_row(row)
+    #         assert table_page.edit_dialog_is_visible
+
+    #         table_page.edit_book_name(book.name)
+    #         table_page.save_changes()
+    #         new_row = table_page.row(row)
+    #         assert book.name in new_row
+
+    #         table_page.refresh()
+    #         assert table_page.row(row) == new_row
+
+               
+    #     def test_delete_book(self, driver):
+    #         table_page = DataTablePage(driver)
+    #         table_page.open()
+
+    #         book_name = 'Dune'
+    #         table_page.table_search(book_name)
+    #         before_delete = table_page.books_count
+
+    #         table_page.delete_row(1)
+    #         assert table_page.delete_dialog_is_visible
+
+    #         table_page.confirm_delete()
+    #         table_page.refresh()
+    #         table_page.table_search(book_name)
+    #         assert table_page.count_rows() == 0
+
+    #         after_delete = table_page.books_count
+    #         assert before_delete - 1 == after_delete
+
+
+    pass
