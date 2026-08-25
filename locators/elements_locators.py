@@ -54,9 +54,35 @@ class FormsPageLocators:
 
 class MultiSelectLocators:
 
-    # Senario 4
-    ALL_FRAMEWORKS_LIST = (By.CSS_SELECTOR, '[data-testid="tech-checkbox-group"] input')
-    SELECTED_OUTPUT = (By.CSS_SELECTOR, '[data-testid="tech-selected-output"] span')
+    SCENARIO1_MULTISELECT = (By.CSS_SELECTOR, '[data-testid="scenario-ms-single"] [data-testid="ms-native-select"]')
+
+    SCENARIO2_MULTISELECT = (By.CSS_SELECTOR, '[data-testid="scenario-ms-multi"] [data-testid="ms-native-select"]')
+
+    SCENARIO3_MULTISELECT = (By.CSS_SELECTOR, '[data-testid="scenario-ms-deselect"] [data-testid="ms-native-select"]')
+    PRESELECT_ALL_BUTTON = (By.CSS_SELECTOR, '[data-testid="ms-deselect-trigger"]')
+    
+    SCENARIO4_SELECT_FRAMEWORKS_BUTTON = (By.CSS_SELECTOR, '[data-testid="scenario-ms-custom"] [data-testid="ms-custom-trigger"]')
+    SCENARIO4_SELECT_PANEL = (By.CSS_SELECTOR, '[data-testid="scenario-ms-custom"] [data-testid="ms-custom-panel"]')
+    @staticmethod
+    def scenario4_option(option_name):
+        return (By.XPATH, f'//div[@data-testid="ms-custom-panel"]//div[text()="{option_name}"]')
+
+    SCENARIO5_SELECT_FRAMEWORKS_BUTTON = (By.CSS_SELECTOR, '[data-testid="scenario-ms-select-all"] [data-testid="ms-custom-trigger"]')
+    SCENARIO5_SELECT_PANEL = (By.CSS_SELECTOR, '[data-testid="scenario-ms-select-all"] [data-testid="ms-custom-panel"]')
+    SCENARIO5_SELECT_ALL_BUTTON = (By.CSS_SELECTOR, '[data-testid="ms-select-all-btn"]')
+    SCENARIO5_CLEAR_ALL_BUTTON = (By.CSS_SELECTOR, '[data-testid="ms-clear-all-btn"]')
+    SCENARIO5_OPTIONS = (By.CSS_SELECTOR, '[data-testid="scenario-ms-select-all"] [data-testid="ms-custom-option"]')
+    
+    @staticmethod
+    def scenario6_tag(tag_name):
+        return (By.XPATH, f'//ul[@data-testid="ms-tag-list"]//li[text()="{tag_name}"]')
+    @staticmethod
+    def scenario6_tag_remove_button(tag_name):
+        return (By.CSS_SELECTOR, f'[data-testid="ms-tag-list"] button[aria-label="Remove {tag_name}"]')
+
+    SCENARIO7_SEARCH = (By.CSS_SELECTOR, '[data-testid="ms-search-input"]')
+    SCENARIO7_FILTERED_OPTIONS = (By.CSS_SELECTOR, '[data-testid="ms-search-results"] div[role="option"]')
+    SCENARIO7_CHOSEN_OPTIONS = (By.CSS_SELECTOR, '[data-testid="ms-search-chosen"] li')
 
 
 class RadioPageLocators:
@@ -396,3 +422,36 @@ class DataTablePageLocators:
         return (By.XPATH, f'//tbody[@data-testid="table-body"]//tr[{row_num}]//button[text()="Delete"]')
     DELETE_DIALOG = (By.CSS_SELECTOR, '[data-testid="delete-book-dialog"]')
     CONFIRM_DELETE = (By.XPATH, '//div[@data-testid="delete-book-dialog"]//button[text()="Delete"]')
+
+
+class DatePickerPageLocators:
+
+    # S01
+    BASIC_DATE_INPUT = (By.CSS_SELECTOR, '[data-testid="dp-basic-input"]')
+
+    # S02
+    PICK_A_DATE_BUTTON = (By.CSS_SELECTOR, '[data-testid="dp-calendar-trigger"]')
+    CALENDAR_PANEL = (By.CSS_SELECTOR, '[data-testid="dp-calendar-panel"]')
+    CALENDAR_HEADER = (By.CSS_SELECTOR, '[data-testid="dp-calendar-month-heading"]')
+    CALENDAR_PREVIOUS = (By.CSS_SELECTOR, '[data-testid="dp-prev-month"]')
+    CALENDAR_NEXT = (By.CSS_SELECTOR, '[data-testid="dp-next-month"]')
+    @staticmethod
+    def calendar_date(date:str):
+        """
+        Args:
+            date (str): 'YYYY-MM-DD' format
+
+        Returns:
+            tuple: locator for date button in calendar
+        """
+        return (By.CSS_SELECTOR, f'button[data-testid="dp-day-btn"][data-date="{date}"]')
+    CALENDAR_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s02"]')
+
+    # S04
+    RANGE_START_INPUT = (By.CSS_SELECTOR, '[data-testid="dp-range-start"]')
+    RANGE_END_INPUT = (By.CSS_SELECTOR, '[data-testid="dp-range-end"]')
+    RANGE_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s04"]')
+
+    # S05
+    BOOK_APPOINTMENT_INPUT = (By.CSS_SELECTOR, '[data-testid="dp-constrained-input"]')
+    BOOK_APPOINTMENT_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s05"]')

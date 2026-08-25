@@ -1,10 +1,11 @@
 from selenium.common import ElementNotInteractableException, TimeoutException
 from selenium.webdriver.common.keys import Keys
 from pages.base_page import BasePage
-from locators.elements_locators import AlertsDialogsPageLocators, DataTablePageLocators, DropdownPageLocators, FormsPageLocators, InputPageLocators, IFramesPageLocators, ModalWindowsPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
+from locators.elements_locators import AlertsDialogsPageLocators, DataTablePageLocators, DatePickerPageLocators, DropdownPageLocators, FormsPageLocators, InputPageLocators, IFramesPageLocators, ModalWindowsPageLocators, RadioPageLocators, MultiSelectLocators, TabsWindowsPageLocators, ButtonsPageLocators, LinksPageLocators, UploadPageLocators, DynamicWaitsPageLocators
 from selenium.webdriver.support.color import Color
 import requests
 import random
+from datetime import datetime
 from pathlib import Path
 
 
@@ -196,23 +197,104 @@ class MultiSelectPage(BasePage):
 
     def open(self):
         return super().open(self.PAGE_URL)
-    
-    def select_random_frameworks(self):
-        item_list = self.elements_are_visible(self.locators.ALL_FRAMEWORKS_LIST)
-        items_to_select = random.sample(item_list, random.randint(1, len(item_list)))
-        for item in items_to_select:
-            self.scroll_to_element(item)
-            item.click()
 
-    def get_selected_frameworks(self):
-        item_list = self.elements_are_visible(self.locators.ALL_FRAMEWORKS_LIST)
-        selected_frameworks = {item.get_attribute('value') for item in item_list if item.is_selected()}
-        return selected_frameworks
+    def scenario1_select_option(self, option_text):
+        self.dropdown(self.locators.SCENARIO1_MULTISELECT).select_by_visible_text(option_text)
 
     @property
-    def selected_frameworks_output(self):
-        return set(self.element_is_visible(self.locators.SELECTED_OUTPUT).text.split(', '))
-    
+    def scenario1_selected_options(self):
+        return [option.text for option in self.dropdown(self.locators.SCENARIO1_MULTISELECT).all_selected_options]
+
+    def scenario2_select_options(self, option_text_list):
+        for option in option_text_list:
+            self.dropdown(self.locators.SCENARIO2_MULTISELECT).select_by_visible_text(option)
+
+    @property
+    def scenario2_selected_options(self):
+        return [option.text for option in self.dropdown(self.locators.SCENARIO2_MULTISELECT).all_selected_options]
+
+    def scenario3_preselect_all(self):
+        self.element_is_clickable(self.locators.PRESELECT_ALL_BUTTON).click()
+
+    def scenario3_deselect_option(self, option_text):
+        self.dropdown(self.locators.SCENARIO3_MULTISELECT).deselect_by_visible_text(option_text)
+
+    @property
+    def scenario3_selected_options(self):
+        return [option.text for option in self.dropdown(self.locators.SCENARIO3_MULTISELECT).all_selected_options]
+
+    def scenario4_open_multiselect(self):
+        self.element_is_clickable(self.locators.SCENARIO4_SELECT_FRAMEWORKS_BUTTON).click()
+
+    def scenario4_select_option(self, option_text):
+        self.element_is_clickable(self.locators.scenario4_option(option_text)).click()
+
+    def scenario4_option_is_selected(self, option_text):
+        return self.element_is_visible(self.locators.scenario4_option(option_text)).get_attribute("aria-selected") == 'true'
+
+    @property
+    def scenario4_dropdown_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.SCENARIO4_SELECT_PANEL)
+            return True
+        except TimeoutException:
+            return False
+
+    def scenario5_open_multiselect(self):
+        self.element_is_clickable(self.locators.SCENARIO5_SELECT_FRAMEWORKS_BUTTON).click()
+
+    @property
+    def scenario5_options(self):
+        return [option.text for option in self.elements_are_visible(self.locators.SCENARIO5_OPTIONS)]
+
+    def scenario5_select_all(self):
+        self.element_is_clickable(self.locators.SCENARIO5_SELECT_ALL_BUTTON).click()
+
+    def scenario5_clear_all(self):
+        self.element_is_clickable(self.locators.SCENARIO5_CLEAR_ALL_BUTTON).click()
+        
+    @property
+    def scenario5_all_options_are_selected(self):
+        return all(option.get_attribute('aria-selected')=='true' for option in self.elements_are_visible(self.locators.SCENARIO5_OPTIONS))
+
+    @property
+    def scenario5_no_option_selected(self):
+        return all(option.get_attribute('aria-selected')=='false' for option in self.elements_are_visible(self.locators.SCENARIO5_OPTIONS))
+
+    @property
+    def scenario5_count(self):
+        button_text = self.element_is_visible(self.locators.SCENARIO5_SELECT_FRAMEWORKS_BUTTON).text
+        try:
+            return int(button_text.split()[0])
+        except ValueError:
+            return 0
+
+    def scenario6_remove_tag(self, tag_text):
+        self.element_is_clickable(self.locators.scenario6_tag_remove_button(tag_text)).click()
+
+    def scenario6_tag_is_present(self, tag_text):
+        try:
+            self.element_is_visible(self.locators.scenario6_tag(tag_text))
+            return True
+        except TimeoutException:
+            return False
+
+    def scenario7_search(self, text):
+        self.element_is_clickable(self.locators.SCENARIO7_SEARCH).send_keys(text)
+        
+    def scenario7_select_all_filtered_options(self):
+        options = self.elements_are_visible(self.locators.SCENARIO7_FILTERED_OPTIONS)
+        for option in options:
+            option.click()
+
+    @property
+    def scenario7_filtered_options(self):
+        return [option.text.split('\n')[1] for option in self.elements_are_visible(self.locators.SCENARIO7_FILTERED_OPTIONS)]
+
+    @property
+    def scenario7_chosen(self):
+        return [option.text for option in self.elements_are_visible(self.locators.SCENARIO7_CHOSEN_OPTIONS)]
+
 
 class RadioPage(BasePage):
 
@@ -1134,3 +1216,76 @@ class DataTablePage(BasePage):
 
     def confirm_delete(self):
         self.element_is_clickable(self.locators.CONFIRM_DELETE).click()
+
+
+class DatePickerPage(BasePage):
+
+    PAGE_URL = '/date-picker'
+    locators = DatePickerPageLocators()
+    
+    def __init__(self, driver):
+        super().__init__(driver)
+    
+    def open(self):
+        page = super().open(self.PAGE_URL)
+        self.wait_for_page_load()
+        return page
+
+    @staticmethod
+    def format_date(date):
+        """Formatting date from YYYY-MM-DD to DD-MM-YYYY
+        
+        Args:
+            date (str): YYYY-MM-DD format
+
+        Returns:
+            date (str): DD-MM-YYYY format
+        """
+        return datetime.strptime(date, '%Y-%m-%d').strftime('%d-%m-%Y')
+
+    def enter_basic_date(self, date):
+        self.element_is_present(self.locators.BASIC_DATE_INPUT).send_keys(self.format_date(date))
+
+    @property
+    def selected_basic_date(self):
+        return self.element_is_present(self.locators.BASIC_DATE_INPUT).get_attribute('value')
+
+    def click_pick_a_date(self):
+        self.element_is_clickable(self.locators.PICK_A_DATE_BUTTON).click()
+
+    def calendar_select_date(self, date):
+        date_formatted = datetime.strptime(date, '%Y-%m-%d')
+        month_year = date_formatted.strftime('%B %Y')
+        direction = self.locators.CALENDAR_PREVIOUS if date_formatted < datetime.now() else self.locators.CALENDAR_NEXT
+        while self.element_is_visible(self.locators.CALENDAR_HEADER).text != month_year:
+            self.element_is_clickable(direction).click()
+        self.element_is_clickable(self.locators.calendar_date(date)).click()
+
+    @property
+    def calendar_panel_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.CALENDAR_PANEL)
+            return True
+        except TimeoutException:
+            return False
+        
+    @property
+    def calendar_select_result(self):
+        return self.element_is_visible(self.locators.CALENDAR_RESULT).text
+    
+    def range_select_start_date(self, date):
+        self.element_is_clickable(self.locators.RANGE_START_INPUT).send_keys(self.format_date(date))
+
+    def range_select_end_date(self, date):
+        self.element_is_clickable(self.locators.RANGE_END_INPUT).send_keys(self.format_date(date))
+
+    @property
+    def range_select_result(self):
+        return self.element_is_visible(self.locators.RANGE_RESULT).text
+
+    def book_appointment_select_date(self, date):
+        self.element_is_clickable(self.locators.BOOK_APPOINTMENT_INPUT).send_keys(date)
+
+    @property
+    def book_appointment_select_result(self):
+        return self.element_is_visible(self.locators.BOOK_APPOINTMENT_RESULT).text

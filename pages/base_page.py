@@ -29,71 +29,86 @@ class BasePage:
     def url(self):
         return self.driver.current_url
 
-    # ОТРЕДАКТИРОВАТЬ ERROR MESSAGE
+    @staticmethod
+    def element_str(element:WebElement|tuple):
+        if isinstance(element, WebElement):
+            role = element.aria_role
+            acc_name = element.accessible_name
+            tag = element.tag_name
+            if role and acc_name:
+                result = f"WebElement: <{tag} role='{role}' name='{acc_name}'>"
+            elif acc_name:
+                result = f"WebElement: <{tag} name='{acc_name}'>"
+            else:
+                result = f"WebElement: <{tag} class={element.get_attribute("class")}"
+        else:
+            result = str(element)
+        return result 
+
     def element_is_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
             EC.visibility_of_element_located(locator),
-            error_message
+            error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} to be visible'
         )
     
-    def elements_are_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
+    def elements_are_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> list[WebElement]:
         return wait(self.driver, timeout).until(
             EC.visibility_of_all_elements_located(locator),
-            error_message
+            error_message if error_message else f'Timed out after {timeout}s waiting for elements {str(locator)} to be visible'
         )
     
-    def element_is_clickable(self, element: WebElement|tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:                
+    def element_is_clickable(self, element: WebElement|tuple, timeout:int=TIMEOUT, error_message:str=None) -> WebElement:                
         return wait(self.driver, timeout).until(
             EC.element_to_be_clickable(element),
-            error_message
+            error_message if error_message else f'Timed out after {timeout}s waiting for element {self.element_str(element)} to be clickable'
         )
     
     def element_is_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
             EC.presence_of_element_located(locator),
-            error_message
+            error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} to be present'
         )
     
     def elements_are_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> list[WebElement]:
         return wait(self.driver, timeout).until(
             EC.presence_of_all_elements_located(locator),
-            error_message
+            error_message if error_message else f'Timed out after {timeout}s waiting for elements {str(locator)} to be present'
         )
 
-    def element_is_not_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement|bool:
-            return wait(self.driver, timeout).until_not(
-                EC.presence_of_element_located(locator),
-                error_message
-            )
+    def element_is_not_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> bool:
+        return wait(self.driver, timeout).until_not(
+            EC.presence_of_element_located(locator),
+            error_message if error_message else f'Element {str(locator)} is still present after {timeout}s'
+        )
     
     def element_is_not_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until(
             EC.invisibility_of_element_located(locator),
-            error_message
+            error_message if error_message else f'Element {str(locator)} is still visible after {timeout}s'
         )
     
     def element_is_selected(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
             EC.element_located_to_be_selected(locator),
-            error_message
+            error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} to be selected'
         )
     
     def element_is_not_selected(self, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until_not(
             EC.element_located_to_be_selected(locator),
-            error_message
+            error_message if error_message else f'Element {str(locator)} is still selected after {timeout}s'
         )
     
     def element_contains_text(self, target_text, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until(
             EC.text_to_be_present_in_element(locator, target_text),
-            error_message
+            error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} to content text "{target_text}"'
         )
 
     def element_has_attribute(self, target_attribute, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until(
             EC.element_attribute_to_include(locator, target_attribute),
-            error_message
+            error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} to have "{target_attribute}" attribute'
         )
     
     def scroll_to_element(self, element: WebElement|tuple) -> None:   

@@ -1,4 +1,4 @@
-from pages.elements_page import AlertsDialogsPage, DataTablePage, DropdownPage, FormsPage, InputPage, IFramesPage, ModalWindowsPage, RadioPage, MultiSelectPage, TabsWindowsPage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
+from pages.elements_page import AlertsDialogsPage, DataTablePage, DatePickerPage, DropdownPage, FormsPage, InputPage, IFramesPage, ModalWindowsPage, RadioPage, MultiSelectPage, TabsWindowsPage, ButtonsPage, LinksPage, UploadPage, DynamicWaitsPage
 from time import sleep
 import pytest
 from config import TEST_FILES
@@ -6,7 +6,8 @@ from config import TEST_FILES
 class TestElements:
 
 # ДОБАВИТЬ ФИКСТУРЫ СОЗДАНИЯ СТРАНИЦ
-    
+# АССЕРТЫ ДОБАВИТЬ НАДО СРОЧНО    
+
     # class TestForms:
 
         
@@ -147,17 +148,110 @@ class TestElements:
 
       
     # class TestMultiSelect:
-    #     def test_selected_checkboxes_output(self, driver):
+
+       
+    #     def test_select_single_option(self, driver):
     #         multiselect_page = MultiSelectPage(driver)
     #         multiselect_page.open()
-    #         multiselect_page.select_random_frameworks()
 
-    #         expected_result = multiselect_page.get_selected_frameworks()
-    #         actual_result = multiselect_page.selected_frameworks_output
+    #         option_to_select = 'Playwright'
+    #         multiselect_page.scenario1_select_option(option_to_select)            
+    #         selected_options = multiselect_page.scenario1_selected_options
+            
+    #         assert option_to_select in selected_options
+    #         assert len(selected_options) == 1
 
-    #         assert expected_result == actual_result,\
-    #             'Selected checkboxes haven\'t been printed in output message'
 
+    #     def test_select_multiple_options(self, driver):
+    #         multiselect_page = MultiSelectPage(driver)
+    #         multiselect_page.open()
+
+    #         options_to_select = ['Playwright', 'Cypress']
+    #         multiselect_page.scenario2_select_options(options_to_select)
+    #         selected_options = multiselect_page.scenario2_selected_options
+
+    #         assert all(option in selected_options for option in options_to_select)
+    #         assert len(options_to_select) == len(selected_options)
+
+
+    #     def test_deselect_option(self, driver):
+    #         multiselect_page = MultiSelectPage(driver)
+    #         multiselect_page.open()
+
+    #         option_to_deselect = 'Selenium'
+    #         multiselect_page.scenario3_preselect_all()
+    #         multiselect_page.scenario3_deselect_option(option_to_deselect)
+
+    #         assert option_to_deselect not in multiselect_page.scenario3_selected_options
+
+
+    #     def test_custom_checkbox_multiselect(self, driver):
+    #         multiselect_page = MultiSelectPage(driver)
+    #         multiselect_page.open()
+
+    #         multiselect_page.scenario4_open_multiselect()
+    #         assert multiselect_page.scenario4_dropdown_is_visible
+
+    #         option_to_select = 'React'
+    #         multiselect_page.scenario4_select_option(option_to_select)
+    #         assert multiselect_page.scenario4_option_is_selected(option_to_select)
+
+
+    #     def test_select_all_button(self, driver):
+    #         multiselect_page = MultiSelectPage(driver)
+    #         multiselect_page.open()
+
+    #         multiselect_page.scenario5_open_multiselect()
+    #         all_options = multiselect_page.scenario5_options
+    #         multiselect_page.scenario5_select_all()
+
+    #         assert multiselect_page.scenario5_all_options_are_selected
+    #         assert multiselect_page.scenario5_count == len(all_options)
+
+
+    #     def test_clear_all_button(self, driver):
+    #         multiselect_page = MultiSelectPage(driver)
+    #         multiselect_page.open()
+
+    #         multiselect_page.scenario5_open_multiselect()
+    #         multiselect_page.scenario5_select_all()
+    #         multiselect_page.scenario5_clear_all()
+
+    #         assert multiselect_page.scenario5_no_option_selected
+    #         assert multiselect_page.scenario5_count == 0
+
+
+    #     def test_remove_tag(self, driver):
+    #         multiselect_page = MultiSelectPage(driver)
+    #         multiselect_page.open()
+
+    #         tag_to_remove = 'JavaScript'
+    #         multiselect_page.scenario6_remove_tag(tag_to_remove)
+
+    #         assert not multiselect_page.scenario6_tag_is_present(tag_to_remove)
+
+
+    #     def test_filter_options_by_typing(self, driver):
+    #         multiselect_page = MultiSelectPage(driver)
+    #         multiselect_page.open()
+
+    #         multiselect_page.scenario7_search('vue') 
+    #         search_result = multiselect_page.scenario7_filtered_options
+
+    #         assert len(search_result) == 1
+    #         assert 'Vue.js' in search_result
+
+
+    #     def test_select_filtered_option(self, driver):
+    #         multiselect_page = MultiSelectPage(driver)
+    #         multiselect_page.open()
+
+    #         multiselect_page.scenario7_search('vue')
+    #         search_result = multiselect_page.scenario7_filtered_options
+    #         multiselect_page.scenario7_select_all_filtered_options()
+
+    #         assert all(option in multiselect_page.scenario7_chosen for option in search_result)
+            
 
     # class TestRadio:
  
@@ -444,27 +538,35 @@ class TestElements:
     #         assert status['text'] in button_text, "Incorrect status message text"
 
 
-#     class TestUpload:
+    class TestUpload:
 
-#         def test_upload_single_file(self, driver, test_file_txt):
-#             upload_page = UploadPage(driver)
-#             upload_page.open()
+        def test_upload_single_file(self, driver, test_file_txt):
+            upload_page = UploadPage(driver)
+            upload_page.open()
 
-#             file = upload_page.upload_single_file(test_file_txt)
-#             result = upload_page.single_file_upload_result
+            file = upload_page.upload_single_file(test_file_txt)
+            result = upload_page.single_file_upload_result
 
-#             assert file in result, 'Uploaded file was not displayed at result area'
+            assert file in result, 'Uploaded file was not displayed at result area'
 
 
-#         def test_upload_multiple_files(self, driver):
-#             upload_page = UploadPage(driver)
-#             upload_page.open()
+        def test_upload_multiple_files(self, driver):
+            upload_page = UploadPage(driver)
+            upload_page.open()
             
-#             files = upload_page.upload_multiple_files(TEST_FILES)
-#             result_text, files_count = upload_page.multiple_files_upload_result
-#             assert all(file in result_text for file in files), 'Uploaded files were not displayed at result area'
-#             assert len(files) == files_count, 'Incorrect uploaded files count at result area'
+            files = upload_page.upload_multiple_files(TEST_FILES)
+            result_text, files_count = upload_page.multiple_files_upload_result
+            assert all(file in result_text for file in files), 'Uploaded files were not displayed at result area'
+            assert len(files) == files_count, 'Incorrect uploaded files count at result area'
         
+
+        def test(self, driver):
+            upload_page = UploadPage(driver)
+            upload_page.open()
+            
+
+
+
 
 #     class TestDynamicWaits:
 
@@ -534,120 +636,120 @@ class TestElements:
 #             assert 'Submit clicked' in result, 'Incorrect message after clicking Submit button'
 
 
-#     class TestTabsWindows:
+    # class TestTabsWindows:
 
-#         def test_link_opens_new_tab(self, driver):
-#             tabs_page = TabsWindowsPage(driver)
-#             tabs_page.open()
+        # def test_link_opens_new_tab(self, driver):
+        #     tabs_page = TabsWindowsPage(driver)
+        #     tabs_page.open()
 
-#             tabs_before_click = len(tabs_page.opened_tabs)
-#             tabs_page.open_scenario1_link()
-#             tabs_after_click = len(tabs_page.opened_tabs)
+        #     tabs_before_click = len(tabs_page.opened_tabs)
+        #     tabs_page.open_scenario1_link()
+        #     tabs_after_click = len(tabs_page.opened_tabs)
 
-#             assert tabs_after_click == tabs_before_click + 1, 'Clicking a link did not increase tabs amount by 1'
+        #     assert tabs_after_click == tabs_before_click + 1, 'Clicking a link did not increase tabs amount by 1'
 
-#         def test_link_matches_new_tab_url(self, driver):
-#             tabs_page = TabsWindowsPage(driver)
-#             tabs_page.open()
+        # def test_link_matches_new_tab_url(self, driver):
+        #     tabs_page = TabsWindowsPage(driver)
+        #     tabs_page.open()
 
-#             expected_url = tabs_page.scenario4_link_url
-#             tabs_page.open_and_switch_to_scenario4_link()
-#             tabs_page.wait_for_page_load()
+        #     expected_url = tabs_page.scenario4_link_url
+        #     tabs_page.open_and_switch_to_scenario4_link()
+        #     tabs_page.wait_for_page_load()
 
-#             assert tabs_page.url == expected_url, 'New tab URL does not match expected destination'         
+        #     assert tabs_page.url == expected_url, 'New tab URL does not match expected destination'         
 
-#         def test_switching_back_restores_context(self, driver):
-#             tabs_page = TabsWindowsPage(driver)
-#             tabs_page.open()
+        # def test_switching_back_restores_context(self, driver):
+        #     tabs_page = TabsWindowsPage(driver)
+        #     tabs_page.open()
 
-#             original_url = tabs_page.url
-#             tabs_page.open_and_switch_to_scenario3_link()
-#             tabs_page.go_to_original_tab()
+        #     original_url = tabs_page.url
+        #     tabs_page.open_and_switch_to_scenario3_link()
+        #     tabs_page.go_to_original_tab()
 
-#             assert tabs_page.url == original_url, 'Switching back to the original tab does not restore context'
-#             assert 'New tab opened' in tabs_page.return_message, 'Current tab return message does not contain expected text'
+        #     assert tabs_page.url == original_url, 'Switching back to the original tab does not restore context'
+        #     assert 'New tab opened' in tabs_page.return_message, 'Current tab return message does not contain expected text'
 
-#         def test_closing_tab(self, driver):
-#             tabs_page = TabsWindowsPage(driver)
-#             tabs_page.open()
+        # def test_closing_tab(self, driver):
+        #     tabs_page = TabsWindowsPage(driver)
+        #     tabs_page.open()
 
-#             tabs_page.open_and_switch_to_scenario5_link()
-#             tabs_after_click = len(tabs_page.opened_tabs)
-#             tabs_page.tab_close()
-#             final_tabs_count = len(tabs_page.opened_tabs)
+        #     tabs_page.open_and_switch_to_scenario5_link()
+        #     tabs_after_click = len(tabs_page.opened_tabs)
+        #     tabs_page.tab_close()
+        #     final_tabs_count = len(tabs_page.opened_tabs)
 
-#             assert final_tabs_count == tabs_after_click - 1, 'Closing a tab did not dicrease tabs amount'
+        #     assert final_tabs_count == tabs_after_click - 1, 'Closing a tab did not dicrease tabs amount'
 
 
-#     class TestAlertsDialogs:
+    # class TestAlertsDialogs:
 
-#         def test_open_info_dialog(self, driver):
-#             dialogs_page = AlertsDialogsPage(driver)
-#             dialogs_page.open()
+    #     def test_open_info_dialog(self, driver):
+    #         dialogs_page = AlertsDialogsPage(driver)
+    #         dialogs_page.open()
 
-#             dialog = dialogs_page.open_info_dialog()
-#             assert dialog, 'Info dialog did not appear'
+    #         dialog = dialogs_page.open_info_dialog()
+    #         assert dialog, 'Info dialog did not appear'
 
-#         def test_info_dialog_title(self, driver):
-#             dialogs_page = AlertsDialogsPage(driver)
-#             dialogs_page.open()
+    #     def test_info_dialog_title(self, driver):
+    #         dialogs_page = AlertsDialogsPage(driver)
+    #         dialogs_page.open()
 
-#             dialogs_page.open_info_dialog()
-#             assert dialogs_page.info_dialog_title == "Session Notice", 'Incorrect info dialog title'
+    #         dialogs_page.open_info_dialog()
+    #         assert dialogs_page.info_dialog_title == "Session Notice", 'Incorrect info dialog title'
 
-#         def test_close_info_dialog(self, driver):
-#             dialogs_page = AlertsDialogsPage(driver)
-#             dialogs_page.open()
+    #     def test_close_info_dialog(self, driver):
+    #         dialogs_page = AlertsDialogsPage(driver)
+    #         dialogs_page.open()
 
-#             dialogs_page.open_info_dialog()
-#             dialogs_page.close_info_dialog()
+    #         dialogs_page.open_info_dialog()
+    #         dialogs_page.close_info_dialog()
 
-#             assert dialogs_page.info_dialog_result_message == 'Info dialog dismissed', 'Incorrect info dialog result message'
+    #         assert dialogs_page.info_dialog_result_message == 'Info dialog dismissed', 'Incorrect info dialog result message'
 
-#         def test_confirm_action(self, driver):
-#             dialogs_page = AlertsDialogsPage(driver)
-#             dialogs_page.open()
+    #     def test_confirm_action(self, driver):
+    #         dialogs_page = AlertsDialogsPage(driver)
+    #         dialogs_page.open()
 
-#             dialog = dialogs_page.open_confirm_dialog()
+    #         dialog = dialogs_page.open_confirm_dialog()
 
-#             assert dialog, 'Confirm dialog did not appear'
+    #         assert dialog, 'Confirm dialog did not appear'
 
-#             dialogs_page.confirm()
+    #         dialogs_page.confirm()
 
-#             assert dialogs_page.confirm_dialog_result_message == 'Submission confirmed!', 'Incorrect confirm dialog result message'
+    #         assert dialogs_page.confirm_dialog_result_message == 'Submission confirmed!', 'Incorrect confirm dialog result message'
 
-#         def test_delete_account(self, driver):
-#             dialogs_page = AlertsDialogsPage(driver)
-#             dialogs_page.open()
+    #     def test_delete_account(self, driver):
+    #         dialogs_page = AlertsDialogsPage(driver)
+    #         dialogs_page.open()
 
-#             dialogs_page.open_delete_dialog()
-#             dialogs_page.delete_account()
+    #         dialogs_page.open_delete_dialog()
+    #         dialogs_page.delete_account()
 
-#             assert dialogs_page.delete_dialog_result_message == 'Account deleted!', 'Incorrect delete dialog result message'
+    #         assert dialogs_page.delete_dialog_result_message == 'Account deleted!', 'Incorrect delete dialog result message'
 
-#         def test_close_dialog_pressing_escape(self, driver):
-#             dialogs_page = AlertsDialogsPage(driver)
-#             dialogs_page.open()
+    #     def test_close_dialog_pressing_escape(self, driver):
+    #         dialogs_page = AlertsDialogsPage(driver)
+    #         dialogs_page.open()
 
-#             dialogs_page.open_keyboard_dialog()
-#             dialogs_page.escape()
+    #         dialogs_page.open_keyboard_dialog()
+    #         dialogs_page.escape()
 
-#             assert dialogs_page.keyboard_dialog_result_message == 'Dialog closed via Escape key', 'Incorrect keyboard dialog result message'
+    #         assert dialogs_page.keyboard_dialog_result_message == 'Dialog closed via Escape key', 'Incorrect keyboard dialog result message'
 
-#         def test_session_exprired_dismiss(self, driver):
-#             dialogs_page = AlertsDialogsPage(driver)
-#             dialogs_page.open()
-#             target_notif = 'Session Expiring Soon'
+    #     def test_session_exprired_dismiss(self, driver):
+    #         dialogs_page = AlertsDialogsPage(driver)
+    #         dialogs_page.open()
+    #         target_notif = 'Session Expiring Soon'
 
-#             dialog = dialogs_page.open_session_expiring_dialog()
+    #         dialog = dialogs_page.open_session_expiring_dialog()
 
-#             assert dialog, f'{target_notif} dialog did not appear'
-#             assert target_notif in dialogs_page.dismiss_dialog_title, 'Incorrect dialog opened'
-#             assert dialogs_page.dismiss_dialog_data_notif_id == 'notif-2', 'Incorrect dialog attribute "data-notif-id"'
+    #         assert dialog, f'{target_notif} dialog did not appear'
+    #         assert target_notif in dialogs_page.dismiss_dialog_title, 'Incorrect dialog opened'
+    #         assert dialogs_page.dismiss_dialog_data_notif_id == 'notif-2', 'Incorrect dialog attribute "data-notif-id"'
 
-#             dialogs_page.dismiss()
+    #         dialogs_page.dismiss()
 
-#             assert dialogs_page.dismiss_dialog_result_message == f'{target_notif} — notification dismissed', f'Incorrect {target_notif} dialog result message'
+    #         assert dialogs_page.dismiss_dialog_result_message == f'{target_notif} — notification dismissed', f'Incorrect {target_notif} dialog result message'
 
 
 #     class TestIFrames:
@@ -1116,4 +1218,72 @@ class TestElements:
     #         assert before_delete - 1 == after_delete
 
 
-    pass
+    # class TestDatePicker:
+
+    #     def test_basic_date_string_input(self, driver):
+    #         table_page = DatePickerPage(driver)
+    #         table_page.open()
+
+    #         date_string = '2025-06-15'
+    #         table_page.enter_basic_date(date_string)
+
+    #         assert table_page.selected_basic_date == date_string
+      
+            
+    #     def test_open_calendar(self, driver):
+    #         table_page = DatePickerPage(driver)
+    #         table_page.open()
+
+    #         table_page.click_pick_a_date()
+
+    #         assert table_page.calendar_panel_is_visible
+
+            
+    #     def test_select_date_from_calendar(self, driver):
+    #         table_page = DatePickerPage(driver)
+    #         table_page.open()
+
+    #         date = '2025-07-20'
+    #         table_page.click_pick_a_date()
+    #         table_page.calendar_select_date(date)
+
+    #         assert date in table_page.calendar_select_result
+
+            
+    #     def test_date_range_picker(self, driver):
+    #         table_page = DatePickerPage(driver)
+    #         table_page.open()
+
+    #         date_start = '2025-08-01'
+    #         date_end = '2025-08-15'
+    #         table_page.range_select_start_date(date_start)
+    #         table_page.range_select_end_date(date_end)
+
+    #         assert date_start in table_page.range_select_result
+    #         assert date_end in table_page.range_select_result
+
+            
+    #     def test_input_date_before_min(self, driver):
+    #         table_page = DatePickerPage(driver)
+    #         table_page.open()
+
+    #         date_before_min = '2025-05-31'
+    #         table_page.book_appointment_select_date(date_before_min)
+
+    #         assert 'Invalid' in table_page.book_appointment_select_result
+
+            
+    #     def test_input_date_after_max(self, driver):
+    #         table_page = DatePickerPage(driver)
+    #         table_page.open()
+
+    #         date_after_max = '2026-01-01'
+    #         table_page.book_appointment_select_date(date_after_max)
+
+    #         assert 'Invalid' in table_page.book_appointment_select_result
+
+
+
+
+
+            
