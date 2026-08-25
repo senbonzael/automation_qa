@@ -1,4 +1,4 @@
-from pages.elements_page import DropdownPage, InputPage, ModalWindowsPage, RadioPage, ButtonsPage, LinksPage
+from pages.beginner_elements_page import DropdownPage, InputPage, ModalWindowsPage, RadioPage, ButtonsPage, LinksPage
 import pytest
 
 class TestBeginnerElements:
