@@ -1,7 +1,7 @@
 from selenium.common import TimeoutException
 from selenium.webdriver.common.keys import Keys
 from pages.base_page import BasePage
-from locators.intermediate_elements_locators import AlertsDialogsPageLocators, AnnotationsPageLocators, DataTablePageLocators, DatePickerPageLocators, FormsPageLocators, IFramesPageLocators, MultiSelectPageLocators, TabsWindowsPageLocators, UploadPageLocators
+from locators.intermediate_elements_locators import AlertsDialogsPageLocators, DataTablePageLocators, DatePickerPageLocators, FormsPageLocators, IFramesPageLocators, MultiSelectPageLocators, TabsWindowsPageLocators, UploadPageLocators
 import random
 from datetime import datetime
 from pathlib import Path
@@ -611,32 +611,81 @@ class UploadPage(BasePage):
 
     def open(self):
         return super().open(self.PAGE_URL)
-
-    def upload_single_file(self, path: Path):
-        input_button = self.element_is_present(self.locators.SINGLE_FILE_UPLOAD)
-        input_button.send_keys(str(path))
+    
+    def upload_file_for_scenario(self, scenario:int, path: Path):
+        try:
+            input_locator = self.locators.SCENARIO_INPUTS[scenario]
+        except KeyError:
+            raise ValueError(f'File upload is not defined for scenario {scenario}')
+        self.element_is_present(input_locator).send_keys(str(path))
         return path.name
 
     @property
-    def single_file_upload_result(self):
-        return self.element_is_visible(self.locators.SINGLE_FILE_UPLOAD_RESULT).text
+    def scenario1_upload_result(self):
+        return self.element_is_visible(self.locators.SCENARIO1_UPLOAD_RESULT).text
 
-    def upload_multiple_files(self, test_files_folder: Path):
+    def scenario2_upload_multiple_files(self, test_files_folder: Path):
         files = list(test_files_folder.iterdir())
         file_paths = '\n'.join(str(file) for file in files)
         file_names = [file.name for file in files]
 
-        input_button = self.element_is_present(self.locators.MULTIPLE_FILES_UPLOAD)
-        input_button.send_keys(file_paths)
+        self.element_is_present(self.locators.SCENARIO2_INPUT).send_keys(file_paths)
         return file_names
 
     @property
-    def multiple_files_upload_result(self):
-        result_text = self.element_is_visible(self.locators.MULTIPLE_FILES_UPLOAD_RESULT).text
+    def scenario2_upload_result(self):
+        result_text = self.element_is_visible(self.locators.SCENARIO2_UPLOAD_RESULT).text
         try:    
             return result_text, int(result_text.split()[0])
         except (ValueError, IndexError):
             raise ValueError('Couldn\'t find upload count in result text')
+    
+    @property
+    def scenario3_status(self):
+        return self.element_is_visible(self.locators.SCENARIO3_STATUS).text
+    
+    @property
+    def scenario4_drop_zone_text(self):
+        return self.element_is_visible(self.locators.SCENARIO4_DROPZONE).text
+    
+    @property
+    def scenario5_error_message(self):
+        try:
+            return self.element_is_visible(self.locators.SCENARIO5_ERROR).text
+        except TimeoutException:
+            return None
+    
+    @property
+    def scenario6_success_message(self):
+        try:
+            return self.element_is_visible(self.locators.SCENARIO6_SUCCESS).text
+        except TimeoutException:
+            return None
+    
+    @property
+    def scenario6_error_message(self):
+        try:
+            return self.element_is_visible(self.locators.SCENARIO6_ERROR).text
+        except TimeoutException:
+            return None
+    
+    @property
+    def scenario7_uploaded_files(self):
+        return self.element_is_visible(self.locators.SCENARIO7_RESULT).text
+    
+    def scenario8_click_upload(self):
+        self.element_is_clickable(self.locators.SCENARIO8_UPLOAD_BUTTON).click()
+
+    def scenario8_wait_progress_to_be_100(self):
+        return self.wait_for_element_attribute_value('aria-valuenow', '100', self.locators.SCENARIO8_PROGRESS_BAR, 15)
+
+    @property
+    def scenario8_progress_bar_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.SCENARIO8_PROGRESS_BAR)
+            return True
+        except TimeoutException:
+            return False
 
  
 class IFramesPage(BasePage):
@@ -751,13 +800,3 @@ class IFramesPage(BasePage):
         return [error.text for error in self.elements_are_visible(self.locators.ERRORS)]
 
 
-class AnnotationsPage(BasePage):
-
-    PAGE_URL = '/annotations'
-    locators = AnnotationsPageLocators()
-
-    def __init__(self, driver):
-        super().__init__(driver)
-
-    def open(self):
-        return super().open(self.PAGE_URL)

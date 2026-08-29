@@ -1,4 +1,4 @@
-from pages.intermediate_elements_page import AlertsDialogsPage, AnnotationsPage, DataTablePage, DatePickerPage, FormsPage, IFramesPage, MultiSelectPage, TabsWindowsPage, UploadPage
+from pages.intermediate_elements_page import AlertsDialogsPage, DataTablePage, DatePickerPage, FormsPage, IFramesPage, MultiSelectPage, TabsWindowsPage, UploadPage
 import pytest
 from config import TEST_FILES
 
@@ -576,25 +576,91 @@ class TestIntermediateElements:
             upload_page = UploadPage(driver)
             upload_page.open()
 
-            file = upload_page.upload_single_file(test_file_txt)
-            result = upload_page.single_file_upload_result
+            file_name = upload_page.upload_file_for_scenario(1, test_file_txt)
+            result = upload_page.scenario1_upload_result
 
-            assert file in result, 'Uploaded file was not displayed at result area'
+            assert file_name in result, f'Uploaded file "{file_name}" was not displayed in the result area'
 
 
         def test_upload_multiple_files(self, driver):
             upload_page = UploadPage(driver)
             upload_page.open()
             
-            files = upload_page.upload_multiple_files(TEST_FILES)
-            result_text, files_count = upload_page.multiple_files_upload_result
-            assert all(file in result_text for file in files), 'Uploaded files were not displayed at result area'
-            assert len(files) == files_count, 'Incorrect uploaded files count at result area'
+            files = upload_page.scenario2_upload_multiple_files(TEST_FILES)
+            result_text, files_count = upload_page.scenario2_upload_result
+
+            assert all(file in result_text for file in files), f'Not all uploaded files ({files}) were displayed in the result area: "{result_text}"'
+            assert len(files) == files_count,  f'Incorrect uploaded files count: expected {len(files)}, got {files_count}'
         
 
-        def test(self, driver):
+        def test_selected_file_name_display(self, driver, test_file_txt):
             upload_page = UploadPage(driver)
             upload_page.open()
+
+            file_name = upload_page.upload_file_for_scenario(3, test_file_txt)
+            
+            assert file_name in upload_page.scenario3_status, f'Uploaded file name "{file_name}" was not displayed'
+
+
+        def test_direct_input_inside_drop_zone(self, driver, test_file_txt):
+            upload_page = UploadPage(driver)
+            upload_page.open()
+
+            file_name = upload_page.upload_file_for_scenario(4, test_file_txt)
+
+            assert file_name in upload_page.scenario4_drop_zone_text, f'Uploaded file name "{file_name}" was not displayed in the drop zone'
+
+ 
+        def test_type_restricted_input_upload_invalid_file(self, driver, test_file_txt):
+            upload_page = UploadPage(driver)
+            upload_page.open()
+
+            upload_page.upload_file_for_scenario(5, test_file_txt)
+            error_message = upload_page.scenario5_error_message
+
+            assert error_message, 'Error message was not displayed for an invalid file type'
+            assert 'image' in error_message, f'Incorrect error message: "{error_message}"'
+ 
+            
+        def test_upload_file_within_size_limit(self, driver):
+            upload_page = UploadPage(driver)
+            upload_page.open()
+
+            upload_page.upload_file_for_scenario(6, TEST_FILES / 'small_image.png')
+
+            assert not upload_page.scenario6_error_message, f'Unexpected error message was displayed'
+            assert upload_page.scenario6_success_message, 'Success message was not displayed for a valid file'
+
+
+        def test_upload_file_beyond_size_limit(self, driver):
+            upload_page = UploadPage(driver)
+            upload_page.open()
+
+            upload_page.upload_file_for_scenario(6, TEST_FILES / 'large_image.png')
+            error_message = upload_page.scenario6_error_message
+
+            assert error_message, 'Error message was not displayed for invalid file'
+            assert '2 MB' in error_message, f'Incorrect error message: {error_message}'
+
+
+        def test_hidden_input(self, driver, test_file_txt):
+            upload_page = UploadPage(driver)
+            upload_page.open()
+
+            file_name = upload_page.upload_file_for_scenario(7, test_file_txt)
+
+            assert file_name in upload_page.scenario7_uploaded_files, f'Uploaded file "{file_name}" was not displayed in result message'
+
+ 
+        def test_progress_bar(self, driver, test_file_txt):
+            upload_page = UploadPage(driver)
+            upload_page.open()
+
+            upload_page.upload_file_for_scenario(8, test_file_txt)
+            upload_page.scenario8_click_upload()
+
+            assert upload_page.scenario8_progress_bar_is_visible, 'Progress bar was not displayed after starting the upload'
+            assert upload_page.scenario8_wait_progress_to_be_100(), 'Upload progress did not reach 100%'
 
 
     class TestIFrames:
@@ -692,8 +758,3 @@ class TestIntermediateElements:
             assert any(('required' in error) for error in errors)
 
 
-    class TestAnnotations:
-
-        def test(self, driver):
-            annotations_page = AnnotationsPage(driver)
-            annotations_page.open()

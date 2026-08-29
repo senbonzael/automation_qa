@@ -111,6 +111,12 @@ class BasePage:
             error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} to have "{target_attribute}" attribute'
         )
     
+    def wait_for_element_attribute_value(self, target_attribute, target_value, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+        return wait(self.driver, timeout).until(
+            EC.text_to_be_present_in_element_attribute(locator, target_attribute, target_value),
+            error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} attribute "{target_attribute}" to be "{target_value}"'
+        )
+    
     def scroll_to_element(self, element: WebElement|tuple) -> None:   
         if isinstance(element, tuple):
             element = self.element_is_present(element)

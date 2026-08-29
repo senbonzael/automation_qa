@@ -228,13 +228,50 @@ class MultiSelectPageLocators:
 
 class UploadPageLocators:
 
-    # scenario 1
-    SINGLE_FILE_UPLOAD = (By.CSS_SELECTOR, '[data-testid="fu-single-input"]')
-    SINGLE_FILE_UPLOAD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
+    # S01    
+    SCENARIO1_INPUT = (By.CSS_SELECTOR, '[data-testid="fu-single-input"]')
+    SCENARIO1_UPLOAD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
 
-    # scenario 2
-    MULTIPLE_FILES_UPLOAD = (By.CSS_SELECTOR, '[data-testid="fu-multi-input"]')
-    MULTIPLE_FILES_UPLOAD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s02"]')
+    # S02    
+    SCENARIO2_INPUT = (By.CSS_SELECTOR, '[data-testid="fu-multi-input"]')
+    SCENARIO2_UPLOAD_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s02"]')
+    
+    # S03
+    SCENARIO3_INPUT = (By.CSS_SELECTOR, '[data-testid="fu-filename-input"]')
+    SCENARIO3_STATUS = (By.CSS_SELECTOR, '[data-testid="fu-filename-display"]')
+    
+    # S04
+    SCENARIO4_DIRECT_INPUT = (By.CSS_SELECTOR, '[data-testid="fu-drop-input"]')
+    SCENARIO4_DROPZONE = (By.CSS_SELECTOR, '[data-testid="fu-drop-zone"]')
+    
+    # S05
+    SCENARIO5_INPUT = (By.CSS_SELECTOR, '[data-testid="fu-type-input"]')
+    SCENARIO5_ERROR = (By.CSS_SELECTOR, '[data-testid="fu-type-error"]')
+    
+    # S06
+    SCENARIO6_INPUT = (By.CSS_SELECTOR, '[data-testid="fu-size-input"]')
+    SCENARIO6_SUCCESS = (By.CSS_SELECTOR, 'p[class$="successMsg"]')
+    SCENARIO6_ERROR = (By.CSS_SELECTOR, 'p[class$="errorMsg"]')
+    
+    # S07    
+    SCENARIO7_DIRECT_INPUT = (By.CSS_SELECTOR, '[data-testid="fu-hidden-zone"] input')
+    SCENARIO7_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s07"]')
+    
+    # S08
+    SCENARIO8_INPUT = (By.CSS_SELECTOR, '[data-testid="fu-progress-file"]')
+    SCENARIO8_UPLOAD_BUTTON = (By.CSS_SELECTOR, '[data-testid="fu-upload-btn"]')
+    SCENARIO8_PROGRESS_BAR = (By.CSS_SELECTOR, 'div[role="progressbar"]')
+  
+
+    SCENARIO_INPUTS = {
+        1:SCENARIO1_INPUT,
+        3:SCENARIO3_INPUT,
+        4:SCENARIO4_DIRECT_INPUT,
+        5:SCENARIO5_INPUT,
+        6:SCENARIO6_INPUT,
+        7:SCENARIO7_DIRECT_INPUT,
+        8:SCENARIO8_INPUT
+    }
 
 
 class IFramesPageLocators:
@@ -280,10 +317,5 @@ class IFramesPageLocators:
     VALIDATION_IFRAME = (By.CSS_SELECTOR, '[data-testid="iframe-validation"]')
     REGISTER_BUTTON = (By.CSS_SELECTOR, '[data-testid="iframe-val-submit"]')
     ERRORS = (By.CSS_SELECTOR, 'span[role="alert"]')
-
-
-class AnnotationsPageLocators:
-
-    pass
 
 
