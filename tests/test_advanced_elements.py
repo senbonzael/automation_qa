@@ -66,19 +66,106 @@ class TestAdvancedElements:
             assert not wait_page.submit_button_is_enabled, ' Submit button is not disabled on load'
 
             wait_page.click_arm_button()
-
             assert wait_page.submit_button_is_enabled, 'Submit button is disabled after click and wait for 3 seconds'
 
             result = wait_page.click_submit_button_and_get_result()
-
             assert 'Submit clicked' in result, 'Incorrect message after clicking Submit button'
 
 
     class TestDragAndDrop:
-
-        def test(self, driver):
+        
+        def test_drag_item_to_dropzone(self, driver):
             dragdrop_page = DragAndDropPage(driver)
             dragdrop_page.open()
+
+            dragdrop_page.scenario1_drop_item()
+            result = dragdrop_page.scenario1_result_message
+
+            assert 'dropped' in result, f'Result message "{result}" does not confirm that the item was dropped'
+
+        
+        @pytest.mark.parametrize('card_zone_match', 
+                                 [
+                                     pytest.param(('Alpha', 'A'), id = 'a'),
+                                     pytest.param(('Beta', 'B'), id = 'b'),
+                                     pytest.param(('Gamma', 'C'), id = 'c')
+                                 ])
+        def test_drag_card_to_matching_zone(self, driver, card_zone_match):
+            dragdrop_page = DragAndDropPage(driver)
+            dragdrop_page.open()
+
+            card, drop_zone = card_zone_match
+            dragdrop_page.scenario2_drag_card_to_zone(card, drop_zone)
+
+            assert card in dragdrop_page.scenario2_get_zone_text(drop_zone), f'Card {card} was not placed in zone {drop_zone}'
+            assert len(dragdrop_page.scenario2_matched_zones) == 1, 'Unexpected number of matched zones'
+
+        
+        def test_drag_all_cards_to_matching_zones(self, driver):
+            dragdrop_page = DragAndDropPage(driver)
+            dragdrop_page.open()
+
+            dragdrop_page.scenario2_drag_card_to_zone('Alpha', 'A')
+            dragdrop_page.scenario2_drag_card_to_zone('Beta', 'B')
+            dragdrop_page.scenario2_drag_card_to_zone('Gamma', 'C')
+
+            assert 'All 3 cards matched' in dragdrop_page.scenario2_result_message, 'Not all cards were matched with their correct zones' 
+
+        
+        def test_reorder_sortable_list(self, driver):
+            dragdrop_page = DragAndDropPage(driver)
+            dragdrop_page.open()
+
+            item_to_move = 3
+            target_position = 1
+            dragdrop_page.scenario3_move_item(item_to_move, target_position)
+
+            assert dragdrop_page.scenario3_get_item_position(item_to_move) == target_position, f'Item {item_to_move} was not moved to position {target_position}'
+
+        
+        def test_move_todo_task_to_done(self, driver):
+            dragdrop_page = DragAndDropPage(driver)
+            dragdrop_page.open()
+
+            task_id = 2
+            dragdrop_page.scenario4_make_task_done(task_id)
+            
+            assert dragdrop_page.scenario4_is_task_done(task_id), f'Task {task_id} was not moved to the Done column'
+            assert not dragdrop_page.scenario4_is_task_todo(task_id), f'Task {task_id} is still present in the Todo column'
+
+        
+        def test_drop_shape_to_correct_zone(self, driver):
+            dragdrop_page = DragAndDropPage(driver)
+            dragdrop_page.open()
+
+            shape = target_zone = 'circle'
+            dragdrop_page.scenario5_drop_shape_to_zone(shape, target_zone)
+            
+            assert not dragdrop_page.scenario5_error_message_is_visible, 'Error message was displayed after dropping the shape into the correct zone'
+            assert dragdrop_page.scenario5_is_zone_filled(target_zone), f'Shape {shape} was not accepted by the correct zone'
+
+        
+        def test_drop_shape_to_wrong_zone(self, driver):
+            dragdrop_page = DragAndDropPage(driver)
+            dragdrop_page.open()
+
+            shape = 'square'
+            target_zone = 'circle'
+            dragdrop_page.scenario5_drop_shape_to_zone(shape, target_zone)
+
+            assert dragdrop_page.scenario5_error_message_is_visible, 'Error message was not displayed after dropping the shape into the wrong zone'
+            assert not dragdrop_page.scenario5_is_zone_filled(target_zone), f'Shape {shape} was incorrectly accepted by the {target_zone} zone'
+
+        
+        def test_move_card_from_backlog_to_done(self, driver):
+            dragdrop_page = DragAndDropPage(driver)
+            dragdrop_page.open()
+
+            task = 'Fix login bug'
+            dragdrop_page.scenario6_make_task_done(task)
+
+            assert task in dragdrop_page.scenario6_result_message, f'Task "{task}" was not found in the result message'
+            assert 'Done' in dragdrop_page.scenario6_result_message, 'Result message does not indicate that the task was moved to Done'
 
 
     class TestShadowDOM:

@@ -75,6 +75,84 @@ class DragAndDropPage(BasePage):
 
     def open(self):
         return super().open(self.PAGE_URL)
+    
+    def _drag_and_drop(self, source, target):
+        self.action.drag_and_drop(source, target).perform()
+
+    def scenario1_drop_item(self):
+        item = self.element_is_clickable(self.locators.SCENARIO1_ITEM)
+        target = self.element_is_visible(self.locators.SCENARIO1_DROP_ZONE)
+        self._drag_and_drop(item, target)
+
+    @property
+    def scenario1_result_message(self):
+        return self.element_is_visible(self.locators.SCENARIO1_RESULT).text
+
+    def scenario2_drag_card_to_zone(self, card_label, target_zone_label):
+        card = self.element_is_clickable(self.locators.scenario2_card(card_label))
+        target = self.element_is_visible(self.locators.scenario2_zone(target_zone_label))
+        self._drag_and_drop(card, target)
+
+    def scenario2_get_zone_text(self, zone_label):
+        return self.element_is_visible(self.locators.scenario2_zone(zone_label)).text
+    
+    @property
+    def scenario2_matched_zones(self):
+        all_zones = self.elements_are_visible(self.locators.SCENARIO2_DROP_ZONES)
+        return [zone.text for zone in all_zones if 'Drop here' not in zone.text]
+    
+    @property
+    def scenario2_result_message(self):
+        return self.element_is_visible(self.locators.SCENARIO2_RESULT).text
+
+    def scenario3_move_item(self, item_id, target_position):
+        item = self.element_is_clickable(self.locators.scenario3_item(item_id))
+        position = self.element_is_visible(self.locators.scenario3_list_position(target_position))
+        self._drag_and_drop(item, position)
+
+    def scenario3_get_item_position(self, item_id):
+        all_items = self.elements_are_visible(self.locators.SCENARIO3_ITEMS)
+        item = self.element_is_visible(self.locators.scenario3_item(item_id))
+        return all_items.index(item)+1
+
+    def scenario4_make_task_done(self, task_id):
+        task = self.element_is_clickable(self.locators.scenario4_task(task_id))
+        done_zone = self.element_is_visible(self.locators.SCENARIO4_DONE)
+        self._drag_and_drop(task, done_zone)
+        
+    def scenario4_is_task_done(self, task_id):
+        done_tasks = self.elements_are_visible(self.locators.SCENARIO4_DONES)
+        return self.element_is_visible(self.locators.scenario4_task(task_id)) in done_tasks
+
+    def scenario4_is_task_todo(self, task_id):
+        todo_tasks = self.elements_are_visible(self.locators.SCENARIO4_TODOS)
+        return self.element_is_visible(self.locators.scenario4_task(task_id)) in todo_tasks
+
+    def scenario5_drop_shape_to_zone(self, shape_type, zone_shape_type):
+        shape = self.element_is_clickable(self.locators.scenario5_shape(shape_type))
+        zone = self.element_is_visible(self.locators.scenario5_zone(zone_shape_type))
+        self.scroll_to_element(zone)
+        self._drag_and_drop(shape, zone)
+
+    def scenario5_is_zone_filled(self, zone_shape_type):
+        return 'Placed' in self.element_is_visible(self.locators.scenario5_zone(zone_shape_type)).text
+    
+    @property
+    def scenario5_error_message_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.SCENARIO5_ERROR)
+            return True
+        except TimeoutException:
+            return False
+
+    def scenario6_make_task_done(self, task_text):
+        task = self.element_is_clickable(self.locators.scenario6_task(task_text))
+        done_zone = self.element_is_visible(self.locators.SCENARIO6_DONE)
+        self._drag_and_drop(task, done_zone)
+
+    @property
+    def scenario6_result_message(self):
+        return self.element_is_visible(self.locators.SCENARIO6_RESULT).text
 
 
 class ShadowDOMPage(BasePage):

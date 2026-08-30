@@ -29,7 +29,52 @@ class DynamicWaitsPageLocators:
 
 class DragAndDropPageLocators:
 
-    pass
+    SCENARIO1_ITEM = (By.CSS_SELECTOR, '[data-testid="dd-item"]')
+    SCENARIO1_DROP_ZONE = (By.CSS_SELECTOR, '[data-testid="dd-drop-zone"]')
+    SCENARIO1_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s01"]')
+
+    @staticmethod
+    def scenario2_card(card_label:str):
+        card_label = card_label.capitalize()
+        return (By.CSS_SELECTOR, f'[data-testid="dd-card"][aria-label^="Card {card_label}"]')
+    @staticmethod
+    def scenario2_zone(zone_label:str):
+        zone_label = zone_label.lower()
+        return (By.CSS_SELECTOR, f'[data-testid="dd-zone"][data-zone-id="zone-{zone_label}"]')
+    SCENARIO2_DROP_ZONES = (By.CSS_SELECTOR, '[data-testid="dd-zone"]')
+    SCENARIO2_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s02"]')
+    
+    SCENARIO3_ITEMS = (By.CSS_SELECTOR, '[data-testid="dd-sort-item"]')
+    @staticmethod
+    def scenario3_item(item_id:int):
+        return (By.CSS_SELECTOR, f'[data-testid="dd-sort-item"][data-item-id="item-{item_id}"]')     
+    @staticmethod
+    def scenario3_list_position(position:int):
+        return (By.XPATH, f'//*[@data-testid="dd-sort-item"][{position}]')
+
+    SCENARIO4_TODOS = (By.CSS_SELECTOR, '[data-section="scenario-s04"] [data-column-id="todo"] [data-testid="dd-task"]')
+    SCENARIO4_DONES = (By.CSS_SELECTOR, '[data-section="scenario-s04"] [data-column-id="done"] [data-testid="dd-task"]')
+    SCENARIO4_DONE = (By.CSS_SELECTOR, '[data-section="scenario-s04"] [data-column-id="done"]')
+    @staticmethod
+    def scenario4_task(task_id:int):
+        return (By.CSS_SELECTOR, f'[data-testid="dd-task"][data-task-id="task-{task_id}"]')
+
+    @staticmethod
+    def scenario5_shape(shape_type:str):
+        shape_type = shape_type.lower()
+        return (By.CSS_SELECTOR, f'[data-testid="dd-shape"][data-item-type="shape-{shape_type}"]')
+    @staticmethod
+    def scenario5_zone(shape_type:str):
+        shape_type = shape_type.lower()
+        return (By.CSS_SELECTOR, f'[data-testid="dd-typed-zone"][data-accepts="shape-{shape_type}"]')
+    SCENARIO5_ERROR = (By.CSS_SELECTOR, '[data-testid="scenario-dd-typed"] [role="status"]')
+
+    @staticmethod
+    def scenario6_task(task_text:str):
+        return (By.XPATH, f'//article[contains(text(), "{task_text}")]')
+    SCENARIO6_DONE = (By.CSS_SELECTOR, '[data-section="scenario-s06"] [data-column-id="done"]')
+    SCENARIO6_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s06"]')
+    
 
 
 class ShadowDOMPageLocators:
