@@ -1,7 +1,8 @@
 from selenium.common import TimeoutException
+from data.data import Person
 from pages.base_page import BasePage
 from locators.advanced_elements_locators import DragAndDropPageLocators, DynamicWaitsPageLocators, InfiniteScrollPageLocators, ShadowDOMPageLocators
-
+from time import sleep
 
 class DynamicWaitsPage(BasePage):
 
@@ -165,6 +166,73 @@ class ShadowDOMPage(BasePage):
 
     def open(self):
         return super().open(self.PAGE_URL)
+    
+    def wait_result_to_contain_text(self, scenario:int, target_text:str):
+        return self.element_contains_text(target_text, self.locators.scenario_result(scenario))
+    
+    def scenario_result_message(self, scenario:int):
+        return self.element_is_visible(self.locators.scenario_result(scenario)).text
+
+    def scenario1_click_button(self):
+        self.get_clickable_shadow_element(self.locators.SCENARIO1_SHADOW_HOST, self.locators.SCENARIO1_BUTTON).click()
+
+    @property
+    def scenario1_button_is_visible(self):
+        return self.get_shadow_element(self.locators.SCENARIO1_SHADOW_HOST, self.locators.SCENARIO1_BUTTON).is_displayed()
+    
+    @property
+    def scenario1_button_is_enabled(self):
+        return self.get_shadow_element(self.locators.SCENARIO1_SHADOW_HOST, self.locators.SCENARIO1_BUTTON).is_enabled()
+    
+    @property
+    def scenario1_count(self):
+        try:
+            return int(self.get_shadow_element(self.locators.SCENARIO1_SHADOW_HOST, self.locators.SCENARIO1_COUNT).text)
+        except ValueError:
+            return None
+
+    def scenario2_activate_host(self, host_id:int):
+        button = self.get_clickable_shadow_element(
+            self.locators.scenario2_host(host_id),
+            self.locators.SCENARIO2_BUTTON
+        )
+        button.click()
+        sleep(1)
+
+    def scenario3_activate_inner_shadow(self):
+        button = self.get_clickable_nested_shadow_element(self.locators.SCENARIO3_OUTER_HOST, self.locators.SCENARIO3_INNER_HOST, self.locators.SCENARIO3_BUTTON)
+        button.click()
+        sleep(1)
+
+    def scenario4_fill_form(self, person:Person):
+        name_input = self.get_clickable_shadow_element(self.locators.SCENARIO4_SHADOW_HOST, self.locators.SCENARIO4_NAME_INPUT)
+        role_select = self.get_clickable_shadow_element(self.locators.SCENARIO4_SHADOW_HOST, self.locators.SCENARIO4_ROLE_SELECT)
+        self.dropdown(role_select).select_by_visible_text(person.role)
+        name_input.send_keys(person.full_name)
+
+    def scenario4_submit_form(self):
+        self.get_clickable_shadow_element(self.locators.SCENARIO4_SHADOW_HOST, self.locators.SCENARIO4_SUBMIT_BUTTON).click()
+
+    def scenario5_trigger_shadow_action(self):
+        self.get_clickable_shadow_element(self.locators.SCENARIO5_SHADOW_HOST, self.locators.SCENARIO5_BUTTON).click()
+
+    @property
+    def scenario5_spinner_is_visible(self):
+        try: 
+            self.get_shadow_element(self.locators.SCENARIO5_SHADOW_HOST, self.locators.SCENARIO5_SPINNER)
+            return True
+        except TimeoutException:
+            return False
+        
+    @property
+    def _scenario6_shadow_host(self):
+        return self.element_is_present(self.locators.SCENARIO6_SHADOW_HOST)
+
+    def scenario6_enter_text(self, text:str):
+        self.driver.execute_script("return arguments[0].shadowRoot.querySelector('input');", self._scenario6_shadow_host).send_keys(text)
+
+    def scenario6_execute(self):
+        self.driver.execute_script("arguments[0].shadowRoot.querySelector('button').click();", self._scenario6_shadow_host)
 
 
 class InfiniteScrollPage(BasePage):

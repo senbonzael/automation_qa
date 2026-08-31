@@ -169,10 +169,75 @@ class TestAdvancedElements:
 
 
     class TestShadowDOM:
-
-        def test(self, driver):
+        @pytest.mark.testik
+        def test_shadow_button_to_be_enabled(self, driver):
             shadow_page = ShadowDOMPage(driver)
             shadow_page.open()
+
+            assert shadow_page.scenario1_button_is_visible, 'Shadow button is not visible'
+            assert shadow_page.scenario1_button_is_enabled, 'Shadow button is not enabled'
+
+        @pytest.mark.testik
+        def test_click_shadow_button(self, driver):
+            shadow_page = ShadowDOMPage(driver)
+            shadow_page.open()
+
+            count_before_click = shadow_page.scenario1_count
+            shadow_page.scenario1_click_button()
+            count_after_click = shadow_page.scenario1_count
+
+            assert count_before_click + 1 == count_after_click, f'Shadow button click did not increment the counter: expected {count_before_click + 1}, got {count_after_click}'
+
+        @pytest.mark.testik
+        @pytest.mark.parametrize('host_id', [1, 2, 3])
+        def test_activate_one_host(self, driver, host_id):
+            shadow_page = ShadowDOMPage(driver)
+            shadow_page.open()
+
+            shadow_page.scenario2_activate_host(host_id)
+
+            assert shadow_page.wait_result_to_contain_text(2, f'Host {host_id} activated'), f'Host {host_id} was not activated. Result message: {shadow_page.scenario_result_message(2)}'
+
+        @pytest.mark.testik
+        def test_activate_inner_nested_shadow(self, driver):
+            shadow_page = ShadowDOMPage(driver)
+            shadow_page.open()
+
+            shadow_page.scenario3_activate_inner_shadow()
+
+            assert shadow_page.wait_result_to_contain_text(3, 'Inner shadow activated'), f'Inner shadow button was not activated. Result message: {shadow_page.scenario_result_message(3)}'
+        
+        @pytest.mark.testik
+        def test_fill_shadow_form(self, driver, person):
+            shadow_page = ShadowDOMPage(driver)
+            shadow_page.open()
+
+            shadow_page.scenario4_fill_form(person)
+            shadow_page.scenario4_submit_form()
+
+            assert shadow_page.wait_result_to_contain_text(4, person.full_name), f'Expected name "{person.full_name}" was not displayed in result message: {shadow_page.scenario_result_message(4)}'
+            assert shadow_page.wait_result_to_contain_text(4, person.role.lower()), f'Expected role "{person.role}" was not displayed in result: {shadow_page.scenario_result_message(4)}'
+
+        @pytest.mark.testik
+        def test_trigger_shadow_action(self, driver):
+            shadow_page = ShadowDOMPage(driver)
+            shadow_page.open()
+
+            assert shadow_page.scenario5_spinner_is_visible, 'Loading spinner was not initially visible'
+
+            shadow_page.scenario5_trigger_shadow_action()
+
+            assert shadow_page.wait_result_to_contain_text(5, 'Dynamic shadow action triggered'), f'Shadow action was not triggered. Result message: {shadow_page.scenario_result_message(5)}'
+
+        @pytest.mark.testik
+        def test_execute_evaluate(self, driver):
+            shadow_page = ShadowDOMPage(driver)
+            shadow_page.open()
+
+            shadow_page.scenario6_enter_text('test string')
+            shadow_page.scenario6_execute()
+
+            assert shadow_page.wait_result_to_contain_text(6, 'Evaluated'), f'Shadow DOM evaluation was not executed. Result message: {shadow_page.scenario_result_message(6)}'
 
 
     class TestInfiniteScroll:

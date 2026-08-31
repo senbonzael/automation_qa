@@ -5,6 +5,7 @@ from dataclasses import dataclass
 class Person:
     first_name:str = None
     last_name:str = None
+    full_name:str = None
     email:str = None
     phone:str = None
     date_of_birth:str = None
@@ -12,6 +13,7 @@ class Person:
     country:str = None
     city:str = None
     password:str = None
+    role:str = None
     bio:str = None
     interests:str = None
 

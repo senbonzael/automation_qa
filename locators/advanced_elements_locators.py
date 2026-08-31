@@ -76,10 +76,36 @@ class DragAndDropPageLocators:
     SCENARIO6_RESULT = (By.CSS_SELECTOR, '[data-testid="result-s06"]')
     
 
-
 class ShadowDOMPageLocators:
 
-    pass
+    SCENARIO1_SHADOW_HOST = (By.CSS_SELECTOR, '[data-testid="shadow-host-basic"]')
+    SCENARIO1_BUTTON = (By.CSS_SELECTOR, '[data-testid="shadow-btn-basic"]')
+    SCENARIO1_COUNT = (By.CSS_SELECTOR, 'span[id="shadow-click-count"]')
+    
+    @staticmethod
+    def scenario2_host(host_id):
+        return (By.CSS_SELECTOR, f'[data-testid="shadow-host"][data-host-id="host-{host_id}"]')
+    SCENARIO2_BUTTON = (By.CSS_SELECTOR, '[data-testid="shadow-action-btn"]')
+    
+    SCENARIO3_OUTER_HOST = (By.CSS_SELECTOR, '[data-testid="shadow-outer-host"]')
+    SCENARIO3_INNER_HOST = (By.CSS_SELECTOR, 'div[class="shadow-inner-host"]')
+    SCENARIO3_BUTTON = (By.CSS_SELECTOR, '[data-testid="shadow-inner-btn"]')
+    
+    SCENARIO4_SHADOW_HOST = (By.CSS_SELECTOR, '[data-testid="shadow-form-host"]')
+    SCENARIO4_NAME_INPUT = (By.CSS_SELECTOR, 'input[id="shadow-name-input"]')
+    SCENARIO4_ROLE_SELECT = (By.CSS_SELECTOR, 'select[id="shadow-role-select"]')
+    SCENARIO4_SUBMIT_BUTTON = (By.CSS_SELECTOR, '[data-testid="shadow-submit-btn"]')
+    
+    SCENARIO5_SHADOW_HOST = (By.CSS_SELECTOR, '[data-testid="shadow-dynamic-host"]')
+    SCENARIO5_SPINNER = (By.CSS_SELECTOR, 'span[class="spinner"]')
+    SCENARIO5_BUTTON = (By.CSS_SELECTOR, 'button[aria-label="Trigger Shadow Action"]')
+    
+    SCENARIO6_SHADOW_HOST = (By.CSS_SELECTOR, '[data-testid="shadow-eval-host"]')
+
+    @staticmethod
+    def scenario_result(scenario_number):
+        return (By.CSS_SELECTOR, f'[data-testid="result-s0{scenario_number}"]')
+
 
 
 class InfiniteScrollPageLocators:

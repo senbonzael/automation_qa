@@ -6,7 +6,7 @@ from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.select import Select
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.chrome.webdriver import WebDriver
-from selenium.common.exceptions import InvalidSwitchToTargetException, ElementNotInteractableException
+from selenium.common.exceptions import NoSuchShadowRootException, StaleElementReferenceException, InvalidSwitchToTargetException, NoSuchElementException
 
 class BasePage:
 
@@ -123,14 +123,9 @@ class BasePage:
         self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
         return element
     
-    def dropdown(self, dropdown_locator:tuple) -> Select:
-        """
-        Args:
-            dropdown_locator (tuple): Selenium locator for select WebElement
-        Returns:
-            Select object
-        """
-        select = self.element_is_clickable(dropdown_locator)
+    def dropdown(self, select:tuple|WebElement) -> Select:
+        if isinstance(select, tuple):
+            select = self.element_is_clickable(select)
         return Select(select)
     
     @property
@@ -180,3 +175,34 @@ class BasePage:
             element = self.element_is_visible(element)
         x_offset = element.size['width']/2+10
         self.action.move_to_element_with_offset(element, x_offset, 0).click().perform()
+    
+    def get_shadow_element(self, shadow_host_locator, element_locator, timeout:int=TIMEOUT):
+        def check_element(_):
+            try:
+                shadow_root = self.driver.find_element(*shadow_host_locator).shadow_root
+                element = shadow_root.find_element(*element_locator)
+                return element
+            except (NoSuchElementException, StaleElementReferenceException, NoSuchShadowRootException):
+                return False
+        return wait(self.driver, timeout).until(check_element)
+    
+    def get_clickable_shadow_element(self, shadow_host_locator, element_locator, timeout:int=TIMEOUT):
+        def check_element(_):
+            try:
+                shadow_root = self.driver.find_element(*shadow_host_locator).shadow_root
+                element = shadow_root.find_element(*element_locator)
+                return element if element.is_displayed() and element.is_enabled() else False 
+            except (NoSuchElementException, StaleElementReferenceException, NoSuchShadowRootException):
+                return False
+        return wait(self.driver, timeout).until(check_element)
+    
+    def get_clickable_nested_shadow_element(self, outer_host_locator, inner_host_locator, element_locator, timeout:int=TIMEOUT):
+        def check_element(_):
+            try:
+                outer_shadow_root = self.driver.find_element(*outer_host_locator).shadow_root
+                inner_shadow_root = outer_shadow_root.find_element(*inner_host_locator).shadow_root
+                element = inner_shadow_root.find_element(*element_locator)
+                return element if element.is_displayed() and element.is_enabled() else False
+            except (NoSuchElementException, StaleElementReferenceException, NoSuchShadowRootException):
+                return False
+        return wait(self.driver, timeout).until(check_element)
