@@ -1,8 +1,7 @@
-from selenium.common import TimeoutException
+from selenium.common import NoSuchElementException, TimeoutException
 from data.data import Person
 from pages.base_page import BasePage
 from locators.advanced_elements_locators import DragAndDropPageLocators, DynamicWaitsPageLocators, InfiniteScrollPageLocators, ShadowDOMPageLocators
-from time import sleep
 
 class DynamicWaitsPage(BasePage):
 
@@ -197,12 +196,10 @@ class ShadowDOMPage(BasePage):
             self.locators.SCENARIO2_BUTTON
         )
         button.click()
-        sleep(1)
 
     def scenario3_activate_inner_shadow(self):
         button = self.get_clickable_nested_shadow_element(self.locators.SCENARIO3_OUTER_HOST, self.locators.SCENARIO3_INNER_HOST, self.locators.SCENARIO3_BUTTON)
         button.click()
-        sleep(1)
 
     def scenario4_fill_form(self, person:Person):
         name_input = self.get_clickable_shadow_element(self.locators.SCENARIO4_SHADOW_HOST, self.locators.SCENARIO4_NAME_INPUT)
@@ -245,4 +242,83 @@ class InfiniteScrollPage(BasePage):
 
     def open(self):
         return super().open(self.PAGE_URL)
+    
+    def scenario1_scroll_to_list_bottom(self):
+        container = self.element_is_visible(self.locators.SCENARIO1_CONTAINER)
+        self.scroll_to_bottom_of_element(container)
+        
+    def scenario1_new_items_appeared(self, initial_count):
+        try:
+            self.wait_for_new_elements(self.locators.SCENARIO1_ITEMS, initial_count)
+            return True
+        except TimeoutException:
+            return False
+    
+    @property
+    def scenario1_items_count(self):
+        return len(self.elements_are_present(self.locators.SCENARIO1_ITEMS))
+
+    def scenario2_scroll_until_button_appears(self):
+        container = self.element_is_visible(self.locators.SCENARIO2_CONTAINER)
+        for _ in range(10):
+            if self.scenario2_button_is_visible:
+                return
+            self.scroll_to_bottom_of_element(container)
+        raise TimeoutException('Action button did not appear during scrolling')
+
+    def scenario2_click_button(self):
+        self.element_is_clickable(self.locators.SCENARIO2_ACTION_BUTTON).click()
+    
+    @property
+    def scenario2_button_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.SCENARIO2_ACTION_BUTTON, 1.5)
+            return True
+        except TimeoutException: 
+            return False
+        
+    @property
+    def scenario2_result_message(self):
+        return self.element_is_visible(self.locators.SCENARIO2_RESULT).text
+
+    def scenario3_scroll_to_item(self, item_id:int):
+        container = self.element_is_visible(self.locators.SCENARIO3_CONTAINER)
+        for _ in range(15):
+            if self.scenario3_item_is_present(item_id):
+                return
+            self.scroll_element(container)
+        raise TimeoutException(f'Item {item_id} did not appear during scrolling')
+
+    def scenario3_item_is_present(self, item_id:int):
+        try:
+            self.driver.find_element(*self.locators.scenario3_item(item_id))
+            return True
+        except NoSuchElementException:
+            return False
+    
+    def scenario4_scroll_to_list_bottom(self, scroll_count:int):
+        container = self.element_is_visible(self.locators.SCENARIO4_CONTAINER)
+        for _ in range(scroll_count):
+            initial_items_count = len(self.driver.find_elements(*self.locators.SCENARIO4_ITEMS))
+            self.scroll_to_bottom_of_element(container)
+            try:
+                self.wait_for_new_elements(self.locators.SCENARIO4_ITEMS, initial_items_count, 5)
+            except TimeoutException:
+                return
+
+    @property
+    def scenario4_button_is_visible(self):
+        try:
+            self.element_is_visible(self.locators.SCENARIO4_LOAD_BUTTON)   
+            return True
+        except TimeoutException:
+            return False
+    
+    @property
+    def scenario4_button_is_clickable(self):
+        try:
+            self.element_is_clickable(self.locators.SCENARIO4_LOAD_BUTTON) 
+            return True
+        except TimeoutException:
+            return False
         

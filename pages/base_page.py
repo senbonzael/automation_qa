@@ -6,7 +6,7 @@ from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.select import Select
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.chrome.webdriver import WebDriver
-from selenium.common.exceptions import NoSuchShadowRootException, StaleElementReferenceException, InvalidSwitchToTargetException, NoSuchElementException
+from selenium.common.exceptions import NoSuchShadowRootException, StaleElementReferenceException, InvalidSwitchToTargetException, NoSuchElementException, TimeoutException
 
 class BasePage:
 
@@ -206,3 +206,12 @@ class BasePage:
             except (NoSuchElementException, StaleElementReferenceException, NoSuchShadowRootException):
                 return False
         return wait(self.driver, timeout).until(check_element)
+
+    def scroll_to_bottom_of_element(self, element:WebElement):
+        self.driver.execute_script('arguments[0].scrollTop = arguments[0].scrollHeight', element)
+    
+    def scroll_element(self, element: WebElement):
+        self.driver.execute_script('arguments[0].scrollTop += arguments[0].clientHeight', element)
+    
+    def wait_for_new_elements(self, locator:tuple, initial_count:int, timeout:int = TIMEOUT):
+        wait(self.driver, timeout).until(lambda _: len(self.driver.find_elements(*locator)) > initial_count)
