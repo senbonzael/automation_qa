@@ -2,7 +2,6 @@ import pytest
 
 class TestBeginnerElements:
 
-# АССЕРТЫ ДОБАВИТЬ НАДО СРОЧНО
 
     class TestInput:
 
@@ -10,54 +9,60 @@ class TestBeginnerElements:
         def test_type_into_field(self, input_page, movie):
             input_page.enter_movie_name(movie)
 
-            assert input_page.movie_field_value == movie
+            field_value = input_page.movie_field_value
+            assert field_value == movie,  f'Expected movie field value "{movie}", got "{field_value}"'
 
             input_page.click_submit()
 
-            assert movie in input_page.movie_result_message
+            result = input_page.movie_result_message
+            assert movie in result,  f'Movie "{movie}" is not included in result message: "{result}"'
 
         @pytest.mark.parametrize('text', ('Endgame', 'Infinity War'))
         def test_add_text_to_prefilled(self, input_page, text):
             prefilled_value = 'Avengers'
 
-            assert input_page.append_result_message == f'Current value: {prefilled_value}'
+            initial_result = input_page.append_result_message
+            assert  initial_result == f'Current value: {prefilled_value}', f'Unexpected initial append result: "{initial_result}"'
 
             input_page.append_text(text)
             input_page.press_tab()
 
-            assert input_page.append_result_message == f'Current value: {prefilled_value}{text}'
+            result = input_page.append_result_message
+            assert result == f'Current value: {prefilled_value}{text}',  f'Expected appended value "{prefilled_value}{text}", got "{result}"'
 
         def test_read_field_value(self, input_page):
             input_page.click_read()
             field_value = input_page.read_field_value
 
-            assert input_page.read_result_message == f'Value: {field_value}'
+            result = input_page.read_result_message
+            assert result == f'Value: {field_value}',  f'Expected read result "Value: {field_value}", got "{result}"'
 
         def test_clear_field(self, input_page):
-            assert input_page.clear_field_value
+            assert input_page.clear_field_value, 'Input field is empty before clearing'
 
             input_page.click_clear()
 
-            assert not input_page.clear_field_value
-            assert 'Field cleared' in input_page.clear_result_message
+            result = input_page.clear_result_message
+            assert not input_page.clear_field_value, 'Input field was not cleared'
+            assert 'Field cleared' in result, f'Unexpected clear result message: "{result}"'
 
         def test_disabled_input(self, input_page):
-            assert input_page.input_is_disabled
+            assert input_page.input_is_disabled, 'Input field is not disabled'
 
             before_type = input_page.disabled_field_value
             input_page.type_into_disabled_field('test')
             after_type = input_page.disabled_field_value
 
-            assert before_type == after_type
+            assert before_type == after_type, 'Disabled input value changed after typing'
 
         def test_readonly_input(self, input_page):
-            assert input_page.input_is_readonly
+            assert input_page.input_is_readonly, 'Input field is not readonly'
 
             before_type = input_page.readonly_field_value
             input_page.type_into_readonly_field('test')
             after_type = input_page.readonly_field_value
 
-            assert before_type == after_type
+            assert before_type == after_type, 'Readonly input value changed after typing'
 
 
     class TestButtons:
@@ -66,7 +71,8 @@ class TestBeginnerElements:
             assert  button_page.home_button_label_text == 'Go To Home', 'Incorrect Home button text'
 
             button_page.click_go_home()
-            assert 'Home' in button_page.go_home_result_message, 'Incorrect Go home result message after button click'
+            result = button_page.go_home_result_message
+            assert 'Home' in result, f'"Home" is not included in result message: "{result}" after "Go To Home" button click'
 
 
         def test_location_button(self, button_page):
@@ -74,14 +80,16 @@ class TestBeginnerElements:
             result = button_page.location_result
             actual_position = button_page.location_button_x_and_y
 
-            assert actual_position['x'] == result['x'], 'Incorrect button X possition'
-            assert actual_position['y'] == result['y'], 'Incorrect button Y possition'      
+            assert actual_position['x'] == result['x'], f'Incorrect button X position in result message. Expected {actual_position['x']} got {result['x']}'
+            assert actual_position['y'] == result['y'], f'Incorrect button Y position in result message. Expected {actual_position['y']} got {result['y']}'      
             
 
         def test_button_color(self, button_page):
             button_page.click_find_my_color()
-
-            assert button_page.color_button_rgb == button_page.color_result, 'Incorrect button color'
+            result = button_page.color_result
+            actual_color = button_page.color_button_rgb
+            
+            assert result == actual_color, f'Incorrect button color. Expected {actual_color}, got {result}'
             
 
         def test_button_size(self, button_page):
@@ -89,12 +97,12 @@ class TestBeginnerElements:
             result = button_page.size_result
             actual_size = button_page.size_button_h_and_w
 
-            assert actual_size['height'] == result['h'], 'Incorrect button height'
-            assert actual_size['width'] == result['w'], 'Incorrect button width'
+            assert actual_size['height'] == result['h'], f'Incorrect button height. Expected {actual_size['height']}, got {result['h']}'
+            assert actual_size['width'] == result['w'], f'Incorrect button width. Expected {actual_size['width']}, got {result['w']}'
 
           
         def test_disabled_button(self, button_page):
-            assert button_page.disabled_button_is_disabled, 'Disabled button is enabled'
+            assert button_page.disabled_button_is_disabled, 'Disabled button is not actually disabled'
 
 
         def test_click_and_hold_button(self, button_page):
@@ -105,20 +113,24 @@ class TestBeginnerElements:
 
         def test_hold_button_early_release(self, button_page):
             button_page.click_and_hold_button(1)
+            expected_result = 'Released too early'
+            actual_result = button_page.click_and_hold_result_message
 
-            assert 'Released too early' in button_page.click_and_hold_result_message, 'Incorrect result message for early release'
+            assert expected_result in actual_result, f'Incorrect result message for early release: "{actual_result}" instead of "{expected_result}"'
 
 
         def test_double_click_button(self, button_page):
             button_page.double_click_button()
+            result = button_page.double_click_result_message
 
-            assert button_page.double_click_result_message == 'Double clicked!', 'Button was not double clicked'
+            assert result == 'Double clicked!', f'Button was not double clicked. Got result message: {result}'
 
 
         def test_right_click_button(self, button_page):
             button_page.right_click_button()
+            result = button_page.right_click_result_message
 
-            assert button_page.right_click_result_message == 'Context menu triggered!', 'Right-click button did not open the context action'
+            assert result == 'Context menu triggered!', f'Right-click button did not open the context action. Got result message: {result}'
 
 
         def test_color_button_hover(self, button_page):
@@ -156,21 +168,24 @@ class TestBeginnerElements:
 
         def test_select_apple_by_text(self, dropdown_page):
             dropdown_page.select_fruit_by_text('Apple')
+            result = dropdown_page.selected_fruit_result
 
-            assert 'Apple' in dropdown_page.selected_fruit_result
+            assert 'Apple' in result,  f'Expected "Apple" in result message, got result "{result}"'
 
 
         def test_select_india_by_value(self, dropdown_page):
             dropdown_page.select_country_by_value('india')
+            selected_country = dropdown_page.selected_country
 
-            assert dropdown_page.selected_country == 'India'
+            assert selected_country == 'India',  f'Expected selected country "India", got result "{selected_country}"'
 
 
         def test_select_last_language(self, dropdown_page):
             last_option = dropdown_page.all_language_options[-1]
             dropdown_page.select_language_by_text(last_option)
+            result = dropdown_page.selected_language_result
 
-            assert last_option in dropdown_page.selected_language_result
+            assert last_option in result,  f'Expected "{last_option}" in result message, got result "{result}"'
 
 
         def test_select_multiple_superheroes(self, dropdown_page):
@@ -178,27 +193,30 @@ class TestBeginnerElements:
             dropdown_page.select_superhero_by_text('Aquaman')
             selected = dropdown_page.selected_superheroes
 
-            assert selected
-            assert len(selected) == 2
+            assert selected, 'No superheroes were selected'
+            assert len(selected) == 2, f'Expected 2 selected superheroes, got {len(selected)}'
 
 
         def test_custom_priority_dropdown(self, dropdown_page):
             dropdown_page.open_priority_dropdown()
 
-            assert dropdown_page.priority_listbox_is_visible
+            assert dropdown_page.priority_listbox_is_visible, 'Priority dropdown listbox is not visible'
 
 
         def test_choose_high_priority(self, dropdown_page):
+            priority_to_choose = 'High'
             dropdown_page.open_priority_dropdown()
-            dropdown_page.choose_priority('High')
+            dropdown_page.choose_priority(priority_to_choose)
+            result = dropdown_page.selected_priority_result
 
-            assert 'High' in dropdown_page.selected_priority_result
+            assert priority_to_choose in result, f'Expected "{priority_to_choose}" in result message, got result "{result}"'
 
 
         def test_city_filters(self, dropdown_page):
             dropdown_page.fill_city_combobox('Pun')
+            visible_options = dropdown_page.city_visible_options
 
-            assert 'Pune' in dropdown_page.city_visible_options
+            assert 'Pune' in visible_options, f'Pune is not available in filtered city options: {visible_options}'
 
 
     class TestRadio:
@@ -206,50 +224,50 @@ class TestBeginnerElements:
         def test_check_basic_checkbox(self, radio_page):
             radio_page.click_terms_checkbox()
 
-            assert radio_page.terms_are_accepted
+            assert radio_page.terms_are_accepted, 'Terms checkbox is not checked after clicking'
 
             
         def test_uncheck_basic_checkbox(self, radio_page):
             radio_page.click_terms_checkbox()
-            assert radio_page.terms_are_accepted
+            assert radio_page.terms_are_accepted, 'Terms checkbox is not checked after clicking'
 
             radio_page.click_terms_checkbox()
-            assert not radio_page.terms_are_accepted
+            assert not radio_page.terms_are_accepted, 'Terms checkbox is still checked after clicking again'
    
             
         def test_select_radiobutton_from_group(self, radio_page):
             radio_page.select_plan_radiobutton('Pro')
 
-            assert radio_page.plan_radiobutton_is_selected('Pro')
-            assert not radio_page.plan_radiobutton_is_selected('Starter')
-            assert not radio_page.plan_radiobutton_is_selected('Business')
+            assert radio_page.plan_radiobutton_is_selected('Pro'), 'Pro radio button is not selected'
+            assert not radio_page.plan_radiobutton_is_selected('Starter'), 'Starter radio button is selected unexpectedly'
+            assert not radio_page.plan_radiobutton_is_selected('Business'), 'Business radio button is selected unexpectedly'
 
             
         def test_only_one_radiobutton_can_be_selected(self, radio_page):
             radio_page.select_plan_radiobutton('Starter')
-            assert radio_page.plan_radiobutton_is_selected('Starter')
+            assert radio_page.plan_radiobutton_is_selected('Starter'), 'Starter radio button is not selected'
 
             radio_page.select_plan_radiobutton('Pro')
-            assert radio_page.plan_radiobutton_is_selected('Pro')
-            assert not radio_page.plan_radiobutton_is_selected('Starter')
+            assert radio_page.plan_radiobutton_is_selected('Pro'), 'Pro radio button is not selected'
+            assert not radio_page.plan_radiobutton_is_selected('Starter'), 'Starter radio button remained selected after selecting Pro'
             
             
         def test_check_all_skill_checkboxes(self, radio_page):
             radio_page.select_all_skills()
 
-            assert radio_page.all_skills_are_selected
+            assert radio_page.all_skills_are_selected, 'Not all skill checkboxes are selected'
 
             
         def test_prechecked_checkbox(self, radio_page):
-            assert radio_page.subscribe_checkbox_is_checked
+            assert radio_page.subscribe_checkbox_is_checked, 'Subscribe checkbox is not prechecked'
 
             
         def test_disabled_checkbox(self, radio_page):
-            assert radio_page.disabled_checkbox_is_disabled
+            assert radio_page.disabled_checkbox_is_disabled, 'Disabled checkbox is not actually disabled'
 
             
         def test_disabled_radiobutton(self, radio_page):
-            assert radio_page.disabled_radiobutton_is_disabled
+            assert radio_page.disabled_radiobutton_is_disabled, 'Disabled radiobutton is not actually disabled'
 
 
         def test_check_disabled_controls(self, radio_page):
@@ -258,7 +276,7 @@ class TestBeginnerElements:
             radio_page.try_check_disabled_radiobutton()
             state_after = radio_page.assert_disabled_state()
             
-            assert state_before == state_after
+            assert state_before == state_after, 'Disabled controls state changed after attempting to select them'
 
             
     class TestLinks:
@@ -268,48 +286,52 @@ class TestBeginnerElements:
             link_page.open_about_us_link()
             current_url = link_page.url
 
-            assert current_url == link_url, "Link url doesn\'t match actual url after opening it"
+            assert current_url == link_url, f"Link {link_url} does not match actual url {current_url} after opening it"
 
 
         def test_internal_link_opens_in_same_tab(self, link_page):
-            assert link_page.about_us_link_target != '_blank'
+            assert link_page.about_us_link_target != '_blank', 'Internal link has target="_blank"'
 
             link_page.open_about_us_link()
+            opened_tabs = len(link_page.opened_tabs)
 
-            assert len(link_page.opened_tabs) == 1
+            assert opened_tabs == 1, f'Expected 1 opened tab, got {opened_tabs}'
 
 
         def test_external_link_opens_in_new_tab(self, link_page):
-            assert link_page.selenium_course_link_target == '_blank'
+            assert link_page.selenium_course_link_target == '_blank', 'External link does not have target="_blank"'
 
             link_url = link_page.selenium_course_link_url
             link_page.open_and_switch_to_selenium_course_link()
             current_url = link_page.url
+            opened_tabs = len(link_page.opened_tabs) 
 
-            assert len(link_page.opened_tabs) == 2
-            assert current_url.startswith(link_url)
+            assert opened_tabs == 2, f'Expected 2 opened tabs, got {opened_tabs}'
+            assert current_url.startswith(link_url),  f'Expected URL to start with "{link_url}", got "{current_url}"'
             
 
         def test_broken_link_error_status(self, link_page):
             status_code = link_page.get_broken_link_status_code()
 
-            assert status_code >= 400, "Incorrect broken link status code"
+            assert status_code >= 400, f"Incorrect broken link status code. Expected >= 400, got {status_code}"
 
             
         def test_link_anchor(self, link_page):
             anchor = link_page.anchor_href
             link_page.click_anchor_link()
+            current_url = link_page.url
 
-            assert anchor in link_page.url
+            assert anchor in current_url,  f'Anchor "{anchor}" is not included in URL "{current_url}"'
         
+
         @pytest.mark.parametrize('status_code', ( 201, 204, 301, 400, 401, 403, 404))
         def test_status_code_button(self, link_page, status_code):
             button_text = link_page.click_status_code_button(status_code)
             
             status = link_page.status
 
-            assert status['code'] in button_text, "Incorrect status message code"
-            assert status['text'] in button_text, "Incorrect status message text"
+            assert status['code'] in button_text,  f'Expected status code "{status["code"]}" in button text "{button_text}"'
+            assert status['text'] in button_text,  f'Expected status text "{status["text"]}" in button text "{button_text}"'
 
 
     class TestModalWindows:
