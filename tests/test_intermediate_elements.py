@@ -1,16 +1,14 @@
 import pytest
 from config import TEST_FILES
 
-class TestIntermediateElements:
-
-# АССЕРТЫ ДОБАВИТЬ НАДО СРОЧНО    
+class TestIntermediateElements:   
 
     class TestForms:
         
         def test_required_field_errors(self, forms_page):
             forms_page.submit_all_forms()
 
-            assert len(forms_page.all_alerts) == 12
+            assert len(forms_page.all_alerts) == 12, f'Expected 12 validation alerts, got {len(forms_page.all_alerts)}' 
 
 
         def test_login_form_valid_data(self, forms_page, person):
@@ -19,15 +17,15 @@ class TestIntermediateElements:
             forms_page.login()
             success_message = forms_page.login_success_message
 
-            assert success_message
-            assert forms_page.entered_email in success_message
+            assert success_message, 'Login success message was not displayed'
+            assert forms_page.entered_email in success_message, f'Expected email "{forms_page.entered_email}" was not included in success message: "{success_message}"'
 
 
         def test_enter_invalid_email(self, forms_page):
             forms_page.enter_email('notanemail')
             forms_page.login()
 
-            assert 'valid email' in forms_page.email_error
+            assert 'valid email' in forms_page.email_error, f'Unxpected invalid email error: "{forms_page.email_error}"'
 
 
         def test_reset_button_clears_login_form(self, forms_page, person):
@@ -35,33 +33,35 @@ class TestIntermediateElements:
             forms_page.enter_password(person.password)
             forms_page.reset_login()
 
-            assert not forms_page.entered_email
-            assert not forms_page.entered_password
+            assert not forms_page.entered_email, f'Email field was not cleared'
+            assert not forms_page.entered_password, 'Password field was not cleared'
 
 
         def test_details_form_valid_data(self, forms_page, person):
             forms_page.fill_details_form_fields(person)
             forms_page.save_details()
             success_message = forms_page.details_success_message
+            full_name = f'{forms_page.entered_first_name} {forms_page.entered_last_name}'
 
-            assert success_message
-            assert f'{forms_page.entered_first_name} {forms_page.entered_last_name}' in success_message
+            assert success_message, 'Details form success message was not displayed'
+            assert full_name in success_message, f'Entered name "{full_name}" was not included in success message: "{success_message}"'
 
 
         def test_enter_invalid_phone(self, forms_page):
             forms_page.enter_phone(123)
             forms_page.save_details()
 
-            assert '10 digits' in forms_page.phone_error
+            assert '10 digits' in forms_page.phone_error, f'Expected phone validation error including "10 digits", got: "{forms_page.phone_error}"'
 
 
         def test_address_form_valid_data(self, forms_page, person):
             forms_page.fill_address_form_fields(person)
             forms_page.save_address()
             success_message = forms_page.address_success_message
-
-            assert success_message
-            assert f'{forms_page.entered_city}, {forms_page.selected_country}' in success_message
+            address = f'{forms_page.entered_city}, {forms_page.selected_country}' 
+            
+            assert success_message, 'Address form success message was not displayed'
+            assert address in success_message, f'Expected address "{address}" was not included in success message: "{success_message}"'
 
 
         def test_interests_form(self, forms_page):
@@ -71,16 +71,16 @@ class TestIntermediateElements:
             selected = forms_page.selected_interests
             success_message = forms_page.interests_success_message
 
-            assert success_message
-            assert all((interest in success_message) for interest in selected)
+            assert success_message, 'Interests form success message was not displayed'
+            assert all((interest in success_message) for interest in selected), f'Not all selected interests "{selected}" were included in success message: "{success_message}"'
 
         
         def test_reset_button_clears_interests(self, forms_page):
             forms_page.select_random_interests()
-            assert len(forms_page.selected_interests) > 0
+            assert len(forms_page.selected_interests) > 0, 'No interests were selected before reset'
 
             forms_page.reset_interests()
-            assert len(forms_page.selected_interests) == 0
+            assert len(forms_page.selected_interests) == 0, 'Interests were not cleared after reset'
 
 
         def test_account_setup_form_valid_data(self, forms_page, person):
@@ -89,14 +89,14 @@ class TestIntermediateElements:
             forms_page.check_agree()
             forms_page.submit()
 
-            assert forms_page.account_setup_success_message
+            assert forms_page.account_setup_success_message, 'Account setup success message was not displayed'
 
 
         def test_enter_too_short_password(self, forms_page):
             forms_page.enter_account_password('abc')
             forms_page.submit()
 
-            assert '6 characters' in forms_page.account_password_error
+            assert '6 characters' in forms_page.account_password_error, f'Expected "6 characters" in error message: "{forms_page.account_password_error}"'
 
 
         def test_enter_mismatched_passwords(self, forms_page):
@@ -104,7 +104,7 @@ class TestIntermediateElements:
             forms_page.enter_account_confirm_password('wrong456')
             forms_page.submit()
 
-            assert forms_page.confirm_password_error == 'Passwords do not match.'
+            assert forms_page.confirm_password_error == 'Passwords do not match.', f'Expected "Passwords do not match." error, got: "{forms_page.confirm_password_error}"'
      
 
     class TestDataTable:
@@ -114,17 +114,20 @@ class TestIntermediateElements:
             expected_headers = ['SR NO.', 'BOOK NAME', 'BOOK GENRE', 'BOOK AUTHOR', 'BOOK ISBN', 'BOOK PUBLISHED', 'ACTIONS']
             actual_headers = table_page.all_headers
 
-            assert len(expected_headers) == len(actual_headers)
-            assert all(header in actual_headers for header in expected_headers)
+            assert len(expected_headers) == len(actual_headers), f'Expected {len(expected_headers)} column headers, got {len(actual_headers)}'
+            assert all(header in actual_headers for header in expected_headers), f'Expected headers: {expected_headers}. Actual headers: {actual_headers}'
 
 
         def test_row_count(self, table_page):
-            assert table_page.count_rows() == 5
-            assert table_page.books_count == 25
+            rows_count = table_page.count_rows()
+            books_count = table_page.books_count
+            assert rows_count == 5, f'Expected 5 visible rows, got {rows_count}'
+            assert books_count == 25, f'Expected 25 books in total, got {books_count}'
 
 
         def test_cell_text(self, table_page):
-            assert table_page.cell(2, 2) == 'Clean Code'
+            cell_value = table_page.cell(2, 2)
+            assert cell_value == 'Clean Code', f'Expected cell (2, 2) to contain "Clean Code", got "{cell_value}"'
 
 
         def test_edit_button(self, table_page):
@@ -132,22 +135,24 @@ class TestIntermediateElements:
             table_page.table_search(author)
             table_page.edit_row(1)
 
-            assert table_page.edit_dialog_is_visible
+            assert table_page.edit_dialog_is_visible, 'Edit book dialog is not visible'
 
 
         def test_table_load(self, table_page):
             table_page.wait_for_page_load()
 
-            assert table_page.count_rows() > 0
-            assert table_page.row(1)
+            assert table_page.count_rows() > 0, 'Table contains no rows after page load'
+            assert table_page.row(1), 'First table row is empty'
             
 
         def test_pagination(self, table_page):
             table_page.go_to_page(2)
+            rows_count = table_page.count_rows()
+            cell_value = table_page.cell(1, 1)
 
-            assert table_page.count_rows() == 5
-            assert table_page.cell(1, 1) == '6'
-            assert table_page.page_is_current(2)
+            assert rows_count == 5, f'Expected 5 rows on page 2, got {rows_count}'
+            assert cell_value == '6', f'Expected cell (1, 1) value to be "6", got "{cell_value}"'
+            assert table_page.page_is_current(2), 'Page 2 is not marked as current'
 
 
         def test_sorting(self, table_page):
@@ -155,46 +160,49 @@ class TestIntermediateElements:
             before_sort = table_page.column(col)
 
             table_page.sort(col)
-            assert table_page.column_sort_type(col) == 'ascending'
-            assert table_page.column(col) == sorted(table_page.column(col))
+            sort_1 = table_page.column_sort_type(col)
+            assert sort_1 == 'ascending', f'Expected column {col} sort type to be ascending, got "{sort_1}"'
+            assert table_page.column(col) == sorted(table_page.column(col)), f'Column {col} is not sorted in ascending order'
 
             table_page.sort(col)
-            assert table_page.column_sort_type(col) == 'descending'
+            sort_2 = table_page.column_sort_type(col)
+            assert table_page.column_sort_type(col) == 'descending', f'Expected column {col} sort type to be descending, got "{sort_2}"'
 
             table_page.sort(col)
-            assert table_page.column_sort_type(col) == 'none'
-            assert table_page.column(col) == before_sort
+            sort_3 = table_page.column_sort_type(col)
+            assert sort_3 == 'none', f'Expected column {col} sort type to be none, got "{sort_3}"'
+            assert table_page.column(col) == before_sort, f'Column {col} did not return to its original order'
 
 
         def test_add_book(self, table_page, book):
             table_page.add_new_book()
-            assert table_page.new_book_dialog_is_visible
+            assert table_page.new_book_dialog_is_visible,'New book dialog is not visible'
 
             table_page.fill_new_book_required_fields(book)
             table_page.save_new_book()
             table_page.go_to_page(table_page.count_pages())
 
             new_row = table_page.row(table_page.count_rows())
-            assert new_row
-            assert book.name in new_row
+            assert new_row, 'No newly added book row'
+            assert book.name in new_row, f'New book "{book.name}" was not found in the new row: "{new_row}"'
 
             table_page.refresh()
             table_page.go_to_page(table_page.count_pages())
-            assert table_page.row(table_page.count_rows()) == new_row
+            assert table_page.row(table_page.count_rows()) == new_row, 'Newly added book row changed after page refresh'
 
    
         def test_edit_book(self, table_page, book):
             row = 2
             table_page.edit_row(row)
-            assert table_page.edit_dialog_is_visible
+            assert table_page.edit_dialog_is_visible, 'Edit book dialog is not visible'
 
             table_page.edit_book_name(book.name)
             table_page.save_changes()
             new_row = table_page.row(row)
-            assert book.name in new_row
+            assert book.name in new_row, f'Updated book name "{book.name}" was not found in row: "{new_row}"'
 
             table_page.refresh()
-            assert table_page.row(row) == new_row
+            assert table_page.row(row) == new_row, 'Edited book row changed after page refresh'
 
                
         def test_delete_book(self, table_page):
@@ -203,66 +211,81 @@ class TestIntermediateElements:
             before_delete = table_page.books_count
 
             table_page.delete_row(1)
-            assert table_page.delete_dialog_is_visible
+            assert table_page.delete_dialog_is_visible, 'Delete confirmation dialog is not visible'
 
             table_page.confirm_delete()
             table_page.refresh()
             table_page.table_search(book_name)
-            assert table_page.count_rows() == 0
+            assert table_page.count_rows() == 0, f'Book "{book_name}" is still present after deletion'
 
             after_delete = table_page.books_count
-            assert before_delete - 1 == after_delete
+            assert before_delete - 1 == after_delete, f'Expected total book count to decrease by 1: before={before_delete}, after={after_delete}'
 
 
     class TestAlertsDialogs:
 
         def test_open_info_dialog(self, dialogs_page):
             dialog = dialogs_page.open_info_dialog()
+            
             assert dialog, 'Info dialog did not appear'
+
 
         def test_info_dialog_title(self, dialogs_page):
             dialogs_page.open_info_dialog()
-            assert dialogs_page.info_dialog_title == "Session Notice", 'Incorrect info dialog title'
+            title = dialogs_page.info_dialog_title
+            
+            assert title == "Session Notice", f'Expected info dialog title "Session Notice", got "{title}"'
+
 
         def test_close_info_dialog(self, dialogs_page):
             dialogs_page.open_info_dialog()
             dialogs_page.close_info_dialog()
+            result = dialogs_page.info_dialog_result_message
 
-            assert dialogs_page.info_dialog_result_message == 'Info dialog dismissed', 'Incorrect info dialog result message'
+            assert result == 'Info dialog dismissed', f'Expected "Info dialog dismissed" result, got "{result}"'
+
 
         def test_confirm_action(self, dialogs_page):
             dialog = dialogs_page.open_confirm_dialog()
 
-            assert dialog, 'Confirm dialog did not appear'
+            assert dialog, 'Confirm dialog did not appear' 
 
             dialogs_page.confirm()
+            result = dialogs_page.confirm_dialog_result_message
 
-            assert dialogs_page.confirm_dialog_result_message == 'Submission confirmed!', 'Incorrect confirm dialog result message'
+            assert result == 'Submission confirmed!',  f'Expected "Submission confirmed!" result, got "{result}"'
+
 
         def test_delete_account(self, dialogs_page):
             dialogs_page.open_delete_dialog()
             dialogs_page.delete_account()
+            result = dialogs_page.delete_dialog_result_message
 
-            assert dialogs_page.delete_dialog_result_message == 'Account deleted!', 'Incorrect delete dialog result message'
+            assert result == 'Account deleted!',  f'Expected "Account deleted!" result, got "{result}"'
+
 
         def test_close_dialog_pressing_escape(self, dialogs_page):
             dialogs_page.open_keyboard_dialog()
             dialogs_page.escape()
+            result = dialogs_page.keyboard_dialog_result_message
 
-            assert dialogs_page.keyboard_dialog_result_message == 'Dialog closed via Escape key', 'Incorrect keyboard dialog result message'
+            assert result == 'Dialog closed via Escape key',  f'Expected "Dialog closed via Escape key" result, got "{result}"'
+
 
         def test_session_exprired_dismiss(self, dialogs_page):
             target_notif = 'Session Expiring Soon'
-
             dialog = dialogs_page.open_session_expiring_dialog()
+            title = dialogs_page.dismiss_dialog_title
+            notif_id = dialogs_page.dismiss_dialog_data_notif_id
 
             assert dialog, f'{target_notif} dialog did not appear'
-            assert target_notif in dialogs_page.dismiss_dialog_title, 'Incorrect dialog opened'
-            assert dialogs_page.dismiss_dialog_data_notif_id == 'notif-2', 'Incorrect dialog attribute "data-notif-id"'
+            assert target_notif in title,  f'Expected dialog title to contain "{target_notif}", got title "{title}"'
+            assert notif_id == 'notif-2',  f'Expected notif-id to be "notif-2", got "{notif_id}"'
 
             dialogs_page.dismiss()
+            result = dialogs_page.dismiss_dialog_result_message
 
-            assert dialogs_page.dismiss_dialog_result_message == f'{target_notif} — notification dismissed', f'Incorrect {target_notif} dialog result message'
+            assert result == f'{target_notif} — notification dismissed', f'Incorrect {target_notif} dialog result message: "{result}"'
 
 
     class TestDatePicker:
@@ -270,22 +293,24 @@ class TestIntermediateElements:
         def test_basic_date_string_input(self, date_page):
             date_string = '2025-06-15'
             date_page.enter_basic_date(date_string)
+            selected = date_page.selected_basic_date
 
-            assert date_page.selected_basic_date == date_string
+            assert selected == date_string, f'Expected selected date "{date_string}", got "{selected}"'
       
             
         def test_open_calendar(self, date_page):
             date_page.click_pick_a_date()
 
-            assert date_page.calendar_panel_is_visible
+            assert date_page.calendar_panel_is_visible, 'Calendar panel is not visible'
 
             
         def test_select_date_from_calendar(self, date_page):
             date = '2025-07-20'
             date_page.click_pick_a_date()
             date_page.calendar_select_date(date)
+            result = date_page.calendar_select_result
 
-            assert date in date_page.calendar_select_result
+            assert date in result,  f'Expected selected date "{date}" in result message, got "{result}" result'
 
             
         def test_date_range_picker(self, date_page):
@@ -293,23 +318,26 @@ class TestIntermediateElements:
             date_end = '2025-08-15'
             date_page.range_select_start_date(date_start)
             date_page.range_select_end_date(date_end)
+            result = date_page.range_select_result
 
-            assert date_start in date_page.range_select_result
-            assert date_end in date_page.range_select_result
+            assert date_start in result, f'Start date "{date_start}" was not found in result message: "{result}"'
+            assert date_end in result, f'End date "{date_end}" was not found in result message: "{result}"'
 
             
         def test_input_date_before_min(self, date_page):
             date_before_min = '2025-05-31'
             date_page.book_appointment_select_date(date_before_min)
+            result = date_page.book_appointment_select_result
 
-            assert 'Invalid' in date_page.book_appointment_select_result
+            assert 'Invalid' in result,  f'Expected "Invalid" in result message, got "{result}" result'
 
             
         def test_input_date_after_max(self, date_page):
             date_after_max = '2026-01-01'
             date_page.book_appointment_select_date(date_after_max)
+            result = date_page.book_appointment_select_result
 
-            assert 'Invalid' in date_page.book_appointment_select_result
+            assert 'Invalid' in result,  f'Expected "Invalid" in result message, got "{result}" result'
 
 
     class TestTabsWindows:
@@ -319,22 +347,28 @@ class TestIntermediateElements:
             tabs_page.open_scenario1_link()
             tabs_after_click = len(tabs_page.opened_tabs)
 
-            assert tabs_after_click == tabs_before_click + 1, 'Clicking a link did not increase tabs amount by 1'
+            assert tabs_after_click == tabs_before_click + 1,  f'Expected tab count to increase by 1. Got tabs before click = {tabs_before_click}, after = {tabs_after_click}'
+
 
         def test_link_matches_new_tab_url(self, tabs_page):
             expected_url = tabs_page.scenario4_link_url
             tabs_page.open_and_switch_to_scenario4_link()
             tabs_page.wait_for_page_load()
+            current_url = tabs_page.url
 
-            assert tabs_page.url == expected_url, 'New tab URL does not match expected destination'         
+            assert current_url == expected_url, f'Expected new tab URL "{expected_url}", got "{current_url}"'         
+
 
         def test_switching_back_restores_context(self, tabs_page):
             original_url = tabs_page.url
             tabs_page.open_and_switch_to_scenario3_link()
             tabs_page.go_to_original_tab()
+            current_url = tabs_page.url
+            result = tabs_page.return_message
 
-            assert tabs_page.url == original_url, 'Switching back to the original tab does not restore context'
-            assert 'New tab opened' in tabs_page.return_message, 'Current tab return message does not contain expected text'
+            assert current_url == original_url, f'Switching back to the original tab does not restore context. Original url: "{original_url}", url after opening link and switching back: "{current_url}"'
+            assert 'New tab opened' in result,  f'Expected "New tab opened" in return message, got "{result}"'
+
 
         def test_closing_tab(self, tabs_page):
             tabs_page.open_and_switch_to_scenario5_link()
@@ -342,7 +376,7 @@ class TestIntermediateElements:
             tabs_page.tab_close()
             final_tabs_count = len(tabs_page.opened_tabs)
 
-            assert final_tabs_count == tabs_after_click - 1, 'Closing a tab did not dicrease tabs amount'
+            assert final_tabs_count == tabs_after_click - 1, f'Expected tab count to decrease by 1, got: before={tabs_after_click}, after={final_tabs_count}'
 
 
     class TestMultiSelect:
@@ -362,8 +396,8 @@ class TestIntermediateElements:
             multiselect_page.scenario2_select_options(options_to_select)
             selected_options = multiselect_page.scenario2_selected_options
 
-            assert all(option in selected_options for option in options_to_select), f'Not all expected options were selected: {options_to_select}'
-            assert len(options_to_select) == len(selected_options), f'Expected {len(options_to_select)} selected options, but got {len(selected_options)}'
+            assert all(option in selected_options for option in options_to_select), f'Not all expected options {options_to_select} were selected. Selected options: {selected_options}'
+            assert len(options_to_select) == len(selected_options), f'Expected {len(options_to_select)} selected options, got {len(selected_options)}'
 
 
         def test_deselect_option(self, multiselect_page):
@@ -420,8 +454,9 @@ class TestIntermediateElements:
             multiselect_page.scenario7_search('vue')
             search_result = multiselect_page.scenario7_filtered_options
             multiselect_page.scenario7_select_all_filtered_options()
+            chosen = multiselect_page.scenario7_chosen
 
-            assert all(option in multiselect_page.scenario7_chosen for option in search_result),  'Not all filtered options were selected'
+            assert all(option in chosen for option in search_result), f'Not all filtered options were selected: expected={search_result}, chosen={chosen}'
 
 
     class TestUpload:
@@ -430,27 +465,28 @@ class TestIntermediateElements:
             file_name = upload_page.upload_file_for_scenario(1, test_file_txt)
             result = upload_page.scenario1_upload_result
 
-            assert file_name in result, f'Uploaded file "{file_name}" was not displayed in the result area'
+            assert file_name in result, f'Uploaded file "{file_name}" was not displayed in result: "{result}"'
 
 
         def test_upload_multiple_files(self, upload_page):            
             files = upload_page.scenario2_upload_multiple_files(TEST_FILES)
             result_text, files_count = upload_page.scenario2_upload_result
 
-            assert all(file in result_text for file in files), f'Not all uploaded files ({files}) were displayed in the result area: "{result_text}"'
+            assert all(file in result_text for file in files), f'Not all uploaded files ({files}) were displayed in result: "{result_text}"'
             assert len(files) == files_count,  f'Incorrect uploaded files count: expected {len(files)}, got {files_count}'
         
 
         def test_selected_file_name_display(self, upload_page, test_file_txt):
             file_name = upload_page.upload_file_for_scenario(3, test_file_txt)
+            status = upload_page.scenario3_status
             
-            assert file_name in upload_page.scenario3_status, f'Uploaded file name "{file_name}" was not displayed'
+            assert file_name in status, f'Uploaded file name "{file_name}" was not displayed at status: "{status}"'
 
 
         def test_direct_input_inside_drop_zone(self, upload_page, test_file_txt):
             file_name = upload_page.upload_file_for_scenario(4, test_file_txt)
-
-            assert file_name in upload_page.scenario4_drop_zone_text, f'Uploaded file name "{file_name}" was not displayed in the drop zone'
+            drop_zone_text = upload_page.scenario4_drop_zone_text
+            assert file_name in drop_zone_text, f'Uploaded file name "{file_name}" was not displayed in the drop zone area: "{drop_zone_text}"'
 
  
         def test_type_restricted_input_upload_invalid_file(self, upload_page, test_file_txt):
@@ -458,13 +494,13 @@ class TestIntermediateElements:
             error_message = upload_page.scenario5_error_message
 
             assert error_message, 'Error message was not displayed for an invalid file type'
-            assert 'image' in error_message, f'Incorrect error message: "{error_message}"'
+            assert 'image' in error_message, f'Expected error message to contain "image". Actual error: "{error_message}"'
  
             
         def test_upload_file_within_size_limit(self, upload_page):
             upload_page.upload_file_for_scenario(6, TEST_FILES / 'small_image.png')
 
-            assert not upload_page.scenario6_error_message, f'Unexpected error message was displayed'
+            assert not upload_page.scenario6_error_message, f'Error message was displayed unexpectedly'
             assert upload_page.scenario6_success_message, 'Success message was not displayed for a valid file'
 
 
@@ -473,13 +509,13 @@ class TestIntermediateElements:
             error_message = upload_page.scenario6_error_message
 
             assert error_message, 'Error message was not displayed for invalid file'
-            assert '2 MB' in error_message, f'Incorrect error message: {error_message}'
+            assert '2 MB' in error_message,  f'Expected file size limit error containing "2 MB", got: "{error_message}"'
 
 
         def test_hidden_input(self, upload_page, test_file_txt):
             file_name = upload_page.upload_file_for_scenario(7, test_file_txt)
 
-            assert file_name in upload_page.scenario7_uploaded_files, f'Uploaded file "{file_name}" was not displayed in result message'
+            assert file_name in upload_page.scenario7_uploaded_files, f'Uploaded file "{file_name}" was not displayed in upload result'
 
  
         def test_progress_bar(self, upload_page, test_file_txt):
@@ -498,22 +534,27 @@ class TestIntermediateElements:
             iframes_page.enter_the_name(name)
             iframes_page.submit_name()
             iframes_page.exit_iframe()
+            result = iframes_page.submit_result_message
 
-            assert 'Submitted' in iframes_page.submit_result_message, 'Incorrect submit message'
-            assert name in iframes_page.submit_result_message, 'Incorrect name in submit message'
+            assert 'Submitted' in result, f'Expected "Submitted" in result message, got "{result}" result'
+            assert name in result, f'Expected name "{name}" in result message, got "{result}" result'
+
 
         @pytest.mark.parametrize('option', ('Python', 'JavaScript', 'Java', 'C#'))
         def test_select_dropdown_option(self, iframes_page, option):
             iframes_page.go_to_language_prefs_iframe()
             iframes_page.select_dropdown_option(option)
+            selected = iframes_page.dropdown_selected_option
 
-            assert iframes_page.dropdown_selected_option == option, 'Incorrect dropdown value after select'
+            assert selected == option,  f'Expected dropdown selected value "{option}", got "{selected}"'
+
 
         def test_agree_checkbox(self, iframes_page):
             iframes_page.go_to_language_prefs_iframe()
             iframes_page.agree_to_terms()
 
             assert iframes_page.agreed, 'Agree checkbox was not checked'
+
 
         def test_save_preferences(self, iframes_page):
             iframes_page.go_to_language_prefs_iframe()
@@ -522,17 +563,21 @@ class TestIntermediateElements:
             iframes_page.agree_to_terms()
             iframes_page.save_prefs()
             iframes_page.exit_iframe()
+            result = iframes_page.save_prefs_result_message
 
-            assert selected_option in iframes_page.save_prefs_result_message, 'Incorrect selected option in result message'
-            assert 'agreed' in iframes_page.save_prefs_result_message, 'No agreed in result message'
+            assert selected_option in result,  f'Expected selected option "{selected_option}" in result message, got "{result}" result'
+            assert 'agreed' in result, f'Expected "agreed" in result message, got "{result}" result'
+
 
         @pytest.mark.parametrize('iframe_num', (1, 2, 3))
         def test_multiple_iframes(self, iframes_page, iframe_num):
             iframes_page.go_to_multi_iframe(iframe_num)
             title = iframes_page.multi_iframe_title
             iframes_page.click_button_in_multi_iframe()
+            result = iframes_page.multi_iframe_result_message
 
-            assert title in iframes_page.multi_iframe_result_message
+            assert title in result, f'Expected iframe title "{title}" in result message, got "{result}" result'
+
 
         @pytest.mark.parametrize('secret_code', ('secret', ))
         def test_nested_iframe(self, iframes_page, secret_code):
@@ -540,9 +585,11 @@ class TestIntermediateElements:
             iframes_page.enter_secret_code(secret_code)
             iframes_page.unlock()
             iframes_page.exit_iframe()
+            result = iframes_page.nested_iframe_result
 
-            assert 'unlocked' in iframes_page.nested_iframe_result
-            assert secret_code in iframes_page.nested_iframe_result
+            assert 'unlocked' in result, f'Expected "unlocked" in result message, got "{result}" result'
+            assert secret_code in result, f'Expected secret code "{secret_code}" in result message, got "{result}" result'
+
 
         @pytest.mark.parametrize('reveal_code', ('reveal?', ))
         def test_dynamic_content_iframe(self, iframes_page, reveal_code):
@@ -551,15 +598,17 @@ class TestIntermediateElements:
             iframes_page.enter_reveal_code(reveal_code)
             iframes_page.reveal_secret()
             iframes_page.exit_iframe()
+            result = iframes_page.dynamic_iframe_result
 
-            assert reveal_code in iframes_page.dynamic_iframe_result
+            assert reveal_code in result, f'Expected reveal code "{reveal_code}" in result message, got "{result}" result'
+
 
         def test_invalid_form_submit(self, iframes_page):
             iframes_page.open_validation_iframe()
             iframes_page.register()
             errors = iframes_page.errors
 
-            assert errors
-            assert any(('required' in error) for error in errors)
+            assert errors, 'No validation errors were displayed'
+            assert any(('required' in error) for error in errors), f'Expected a required-field error, got: {errors}'
 
 
