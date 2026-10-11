@@ -1,3 +1,5 @@
+from datetime import datetime
+import allure
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
@@ -19,4 +21,6 @@ def driver():
 
     yield driver
     
+    attach = driver.get_screenshot_as_png()
+    allure.attach(attach, f'Screenshot {datetime.today().strftime('%d.%m.%Y %H:%M:%S')}', allure.attachment_type.PNG)
     driver.quit()

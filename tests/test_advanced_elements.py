@@ -1,10 +1,13 @@
 import pytest
+import allure
 
+@allure.feature('Advanced Elements')
 class TestAdvancedElements:
     
-
+    @allure.story('Dynamic Waits')
     class TestDynamicWaits:
 
+        @allure.title('Element appears after clicking the trigger button')
         def test_element_appears_after_click(self, wait_page):
             wait_page.click_trigger_button()
             element = wait_page.wait_for_delayed_element(2)
@@ -13,12 +16,14 @@ class TestAdvancedElements:
             assert element.text, 'Delayed element appeared, but its text is empty'
 
 
+        @allure.title('Element does not appear without clicking the trigger button')
         def test_element_does_not_appear_without_click(self, wait_page):
             element = wait_page.wait_for_delayed_element(20)
 
             assert not element, 'Delayed element appeared without clicking the trigger button'
 
 
+        @allure.title('Content appears after loading spinner completes')
         def test_content_appears_after_loading_spinner(self, wait_page):
             wait_page.click_trigger_spinner_button()
             success_message = wait_page.wait_for_loading_success_message()
@@ -26,6 +31,7 @@ class TestAdvancedElements:
             assert success_message, 'Success message did not appear after loading completed'
 
 
+        @allure.title('Success toast message is displayed')
         def test_success_toast_message(self, wait_page):
             wait_page.click_success_toast_button()
             result = wait_page.toast_message
@@ -33,18 +39,21 @@ class TestAdvancedElements:
             assert 'Success' in result, f'Expected "Success" in toast message, got: "{result}"'
 
 
+        @allure.title('Error toast message is displayed')
         def test_error_toast_message(self, wait_page):
             wait_page.click_error_toast_button()
             result = wait_page.toast_message
             assert 'Error' in result, f'Expected "Error" in toast message, got: "{result}"'
 
 
+        @allure.title('Counter reaches 5')
         def test_counter_reached_5(self, wait_page):
             wait_page.click_start_counter_button()
             
             assert wait_page.wait_for_counter_to_reach_five(), 'Counter did not reach 5'
 
 
+        @allure.title('Submit button becomes enabled after clicking the arm button')
         def test_button_becomes_enabled(self, wait_page):
             assert not wait_page.submit_button_is_enabled, 'Submit button is enabled on page load'
 
@@ -55,8 +64,10 @@ class TestAdvancedElements:
             assert 'Submit clicked' in result, f'Expected "Submit clicked" in result message, got: "{result}" result'
 
 
+    @allure.story('Drag and Drop')
     class TestDragAndDrop:
         
+        @allure.title('Item can be dragged to the drop zone')
         def test_drag_item_to_dropzone(self, dragdrop_page):           
             dragdrop_page.scenario1_drop_item()
             result = dragdrop_page.scenario1_result_message
@@ -70,6 +81,7 @@ class TestAdvancedElements:
                                      pytest.param(('Beta', 'B'), id = 'b'),
                                      pytest.param(('Gamma', 'C'), id = 'c')
                                  ])
+        @allure.title('Card can be dragged to the matching zone')
         def test_drag_card_to_matching_zone(self, dragdrop_page, card_zone_match):
             card, drop_zone = card_zone_match
             dragdrop_page.scenario2_drag_card_to_zone(card, drop_zone)
@@ -80,6 +92,7 @@ class TestAdvancedElements:
             assert len(matched_zones) == 1, f'Expected 1 matched zone, got {len(matched_zones)}: {matched_zones}'
 
         
+        @allure.title('All cards can be dragged to their matching zones')
         def test_drag_all_cards_to_matching_zones(self, dragdrop_page):
             dragdrop_page.scenario2_drag_card_to_zone('Alpha', 'A')
             dragdrop_page.scenario2_drag_card_to_zone('Beta', 'B')
@@ -89,6 +102,7 @@ class TestAdvancedElements:
             assert 'All 3 cards matched' in result, f'Expected all 3 cards to be matched, got result: "{result}"'
 
         
+        @allure.title('Sortable list items can be reordered')
         def test_reorder_sortable_list(self, dragdrop_page):
             item_to_move = 3
             target_position = 1
@@ -98,6 +112,7 @@ class TestAdvancedElements:
             assert actual_position == target_position, f'Expected item {item_to_move} at position {target_position}, got position {actual_position}'
 
         
+        @allure.title('Todo task can be moved to Done')
         def test_move_todo_task_to_done(self, dragdrop_page):
             task_id = 2
             dragdrop_page.scenario4_make_task_done(task_id)
@@ -106,6 +121,7 @@ class TestAdvancedElements:
             assert not dragdrop_page.scenario4_is_task_todo(task_id), f'Task {task_id} is still present in the Todo column'
 
         
+        @allure.title('Shape can be dropped into the correct zone')
         def test_drop_shape_to_correct_zone(self, dragdrop_page):
             shape = target_zone = 'circle'
             dragdrop_page.scenario5_drop_shape_to_zone(shape, target_zone)
@@ -114,6 +130,7 @@ class TestAdvancedElements:
             assert dragdrop_page.scenario5_is_zone_filled(target_zone), f'Correct zone "{target_zone}" did not accept shape "{shape}"'
 
         
+        @allure.title('Shape cannot be dropped into the wrong zone')
         def test_drop_shape_to_wrong_zone(self, dragdrop_page):
             shape = 'square'
             target_zone = 'circle'
@@ -123,6 +140,7 @@ class TestAdvancedElements:
             assert not dragdrop_page.scenario5_is_zone_filled(target_zone), f'Shape {shape} was incorrectly accepted by the {target_zone} zone'
 
         
+        @allure.title('Card can be moved from Backlog to Done')
         def test_move_card_from_backlog_to_done(self, dragdrop_page):
             task = 'Fix login bug'
             dragdrop_page.scenario6_make_task_done(task)
@@ -132,13 +150,16 @@ class TestAdvancedElements:
             assert 'Done' in result, f'Result message does not indicate that the task "{task}" was moved to Done. Result message: "{result}"'
 
 
+    @allure.story('Shadow DOM')
     class TestShadowDOM:
     
+        @allure.title('Shadow DOM button is visible and enabled')
         def test_shadow_button_to_be_enabled(self, shadow_page):
             assert shadow_page.scenario1_button_is_visible, 'Shadow button is not visible'
             assert shadow_page.scenario1_button_is_enabled, 'Shadow button is not enabled'
 
     
+        @allure.title('Clicking Shadow DOM button increments the counter')
         def test_click_shadow_button(self, shadow_page):            
             count_before_click = shadow_page.scenario1_count
             shadow_page.scenario1_click_button()
@@ -148,26 +169,31 @@ class TestAdvancedElements:
 
     
         @pytest.mark.parametrize('host_id', [1, 2, 3])
+        @allure.title('Shadow DOM host can be activated')
         def test_activate_one_host(self, shadow_page, host_id):
             shadow_page.scenario2_activate_host(host_id)
 
             assert shadow_page.wait_result_to_contain_text(2, f'Host {host_id} activated'), f'Expected "Host {host_id} activated" in result message, got: "{shadow_page.scenario_result_message(2)}"'
 
     
+        @allure.title('Inner nested Shadow DOM can be activated')
         def test_activate_inner_nested_shadow(self, shadow_page):
             shadow_page.scenario3_activate_inner_shadow()
 
             assert shadow_page.wait_result_to_contain_text(3, 'Inner shadow activated'), f'Expected "Inner shadow activated" in result message, got: "{shadow_page.scenario_result_message(3)}"'
         
     
+        @allure.title('Shadow DOM form can be filled and submitted')
         def test_fill_shadow_form(self, shadow_page, person):
             shadow_page.scenario4_fill_form(person)
             shadow_page.scenario4_submit_form()
 
             assert shadow_page.wait_result_to_contain_text(4, person.full_name), f'Expected name "{person.full_name}" was not displayed in result message: {shadow_page.scenario_result_message(4)}'
-            assert shadow_page.wait_result_to_contain_text(4, person.role.lower()), f'Expected role "{person.role}" was not displayed in result: {shadow_page.scenario_result_message(4)}'
+            selected_role_value = shadow_page.scenario4_selected_role_value
+            assert shadow_page.wait_result_to_contain_text(4, selected_role_value), f'Expected role "{selected_role_value}" was not displayed in result: {shadow_page.scenario_result_message(4)}'
 
     
+        @allure.title('Shadow DOM dynamic action can be triggered')
         def test_trigger_shadow_action(self, shadow_page):
             assert shadow_page.scenario5_spinner_is_visible, 'Loading spinner was not initially visible'
 
@@ -176,6 +202,7 @@ class TestAdvancedElements:
             assert shadow_page.wait_result_to_contain_text(5, 'Dynamic shadow action triggered'), f'Expected "Dynamic shadow action triggered" in result message, got: "{shadow_page.scenario_result_message(5)}"'
 
     
+        @allure.title('Evaluate action works inside Shadow DOM')
         def test_execute_evaluate(self, shadow_page):
             shadow_page.scenario6_enter_text('test string')
             shadow_page.scenario6_execute()
@@ -183,8 +210,10 @@ class TestAdvancedElements:
             assert shadow_page.wait_result_to_contain_text(6, 'Evaluated'), f'Expected "Evaluated" in result message, got: "{shadow_page.scenario_result_message(6)}"'
 
 
+    @allure.story('Infinite Scroll')
     class TestInfiniteScroll:
 
+        @allure.title('Scrolling to the bottom appends new items')
         @pytest.mark.testik
         def test_simple_list_scroll_appends_items(self, scroll_page):           
             initial_items_count = scroll_page.scenario1_items_count
@@ -193,6 +222,7 @@ class TestAdvancedElements:
             assert scroll_page.scenario1_new_items_appeared(initial_items_count), 'New items did not appear after scrolling to the bottom'
 
 
+        @allure.title('Action button appears after scrolling and can be clicked')
         def test_scroll_to_action_button(self, scroll_page):
             scroll_page.scenario2_scroll_until_button_appears()
             scroll_page.scenario2_click_button()
@@ -200,6 +230,7 @@ class TestAdvancedElements:
             assert 'Clicked' in scroll_page.scenario2_result_message,  f'Unexpected result message: {scroll_page.scenario2_result_message}'
 
 
+        @allure.title('Off-screen items are removed from the virtualized DOM')
         def test_virtualized_dom_removes_offscreen_items(self, scroll_page):
             assert scroll_page.scenario3_item_is_present(1), 'Item 1 is not present before scrolling'
 
@@ -208,6 +239,7 @@ class TestAdvancedElements:
             assert not scroll_page.scenario3_item_is_present(1), 'Item 1 is still present in DOM after scrolling to item 50'
 
 
+        @allure.title('Load More button appears after scrolling')
         def test_load_more_button_appears_on_scroll(self, scroll_page):
             scroll_page.scenario4_scroll_to_list_bottom(3)
 

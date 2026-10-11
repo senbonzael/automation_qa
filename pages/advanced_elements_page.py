@@ -1,4 +1,4 @@
-from selenium.common import NoSuchElementException, TimeoutException
+from selenium.common import TimeoutException
 from data.data import Person
 from pages.base_page import BasePage
 from locators.advanced_elements_locators import DragAndDropPageLocators, DynamicWaitsPageLocators, InfiniteScrollPageLocators, ShadowDOMPageLocators
@@ -201,11 +201,19 @@ class ShadowDOMPage(BasePage):
         button = self.get_clickable_nested_shadow_element(self.locators.SCENARIO3_OUTER_HOST, self.locators.SCENARIO3_INNER_HOST, self.locators.SCENARIO3_BUTTON)
         button.click()
 
+    @property
+    def _scenario4_role_select(self):
+        role_select = self.get_clickable_shadow_element(self.locators.SCENARIO4_SHADOW_HOST, self.locators.SCENARIO4_ROLE_SELECT)
+        return self.dropdown(role_select)
+    
     def scenario4_fill_form(self, person:Person):
         name_input = self.get_clickable_shadow_element(self.locators.SCENARIO4_SHADOW_HOST, self.locators.SCENARIO4_NAME_INPUT)
-        role_select = self.get_clickable_shadow_element(self.locators.SCENARIO4_SHADOW_HOST, self.locators.SCENARIO4_ROLE_SELECT)
-        self.dropdown(role_select).select_by_visible_text(person.role)
+        self._scenario4_role_select.select_by_visible_text(person.role)
         name_input.send_keys(person.full_name)
+
+    @property
+    def scenario4_selected_role_value(self):
+        return self._scenario4_role_select.first_selected_option.get_attribute('value')
 
     def scenario4_submit_form(self):
         self.get_clickable_shadow_element(self.locators.SCENARIO4_SHADOW_HOST, self.locators.SCENARIO4_SUBMIT_BUTTON).click()
@@ -284,18 +292,20 @@ class InfiniteScrollPage(BasePage):
     def scenario3_scroll_to_item(self, item_id:int):
         container = self.element_is_visible(self.locators.SCENARIO3_CONTAINER)
         for _ in range(15):
-            if self.scenario3_item_is_present(item_id):
+            try:
+                self.element_is_present(self.locators.scenario3_item(item_id), timeout=0.5)
                 return
-            self.scroll_element(container)
+            except TimeoutException:
+                self.scroll_element(container)
         raise TimeoutException(f'Item {item_id} did not appear during scrolling')
-
+    
     def scenario3_item_is_present(self, item_id:int):
         try:
-            self.driver.find_element(*self.locators.scenario3_item(item_id))
+            self.element_is_present(self.locators.scenario3_item(item_id), 1)
             return True
-        except NoSuchElementException:
+        except TimeoutException:
             return False
-    
+
     def scenario4_scroll_to_list_bottom(self, scroll_count:int):
         container = self.element_is_visible(self.locators.SCENARIO4_CONTAINER)
         for _ in range(scroll_count):
