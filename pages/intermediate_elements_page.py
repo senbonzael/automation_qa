@@ -5,6 +5,7 @@ from locators.intermediate_elements_locators import AlertsDialogsPageLocators, D
 import random
 from datetime import datetime
 from pathlib import Path
+import allure
 
 
 class FormsPage(BasePage):
@@ -15,19 +16,23 @@ class FormsPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
     
+    @allure.step('Open the Forms page')
     def open(self):
         return super().open(self.PAGE_URL)
 
-    # F01
+    @allure.step('Enter email')
     def enter_email(self, email=None):
         self.element_is_clickable(self.locators.EMAIL).send_keys(email)
 
+    @allure.step('Enter password')
     def enter_password(self, password=None):
         self.element_is_clickable(self.locators.PASSWORD).send_keys(password)
 
+    @allure.step('Login')
     def login(self):
         self.element_is_clickable(self.locators.LOGIN_BUTTON).click()
 
+    @allure.step('Reset login form')
     def reset_login(self):
         self.element_is_clickable(self.locators.LOGIN_RESET).click()
 
@@ -53,18 +58,23 @@ class FormsPage(BasePage):
         except TimeoutException:
             return None
 
-    # F02
+    @allure.step('Enter phone number')
     def enter_phone(self, phone):
         self.element_is_clickable(self.locators.PHONE).send_keys(phone) 
 
     def fill_details_form_fields(self, person):
-        self.element_is_clickable(self.locators.FIRST_NAME).send_keys(person.first_name)
-        self.element_is_clickable(self.locators.LAST_NAME).send_keys(person.last_name)
+        with allure.step('Enter first name'):
+            self.element_is_clickable(self.locators.FIRST_NAME).send_keys(person.first_name)
+        with allure.step('Enter last name'):
+            self.element_is_clickable(self.locators.LAST_NAME).send_keys(person.last_name)
         self.enter_phone(person.phone)
-        self.element_is_clickable(self.locators.DATE_OF_BIRTH).send_keys(person.date_of_birth)
-        gender = random.choice(self.elements_are_present(self.locators.GENDER_RADIOS))
-        self.element_is_clickable(gender).click()
+        with allure.step('Enter date of birth'):
+            self.element_is_clickable(self.locators.DATE_OF_BIRTH).send_keys(person.date_of_birth)
+        with allure.step('Select random gender'):
+            gender = random.choice(self.elements_are_present(self.locators.GENDER_RADIOS))
+            self.element_is_clickable(gender).click()
 
+    @allure.step('Save details')
     def save_details(self):
         self.element_is_clickable(self.locators.SAVE_DETAILS_BUTTON).click()
 
@@ -90,12 +100,14 @@ class FormsPage(BasePage):
         except TimeoutException:
             return None
 
-    # F03
     def fill_address_form_fields(self, person):
-        dropdown = self.dropdown(self.locators.COUNTRY)
-        dropdown.select_by_visible_text(random.choice([country.text for country in dropdown.options[1:]]))
-        self.element_is_clickable(self.locators.CITY).send_keys(person.city)
+        with allure.step('Select random country'):
+            dropdown = self.dropdown(self.locators.COUNTRY)
+            dropdown.select_by_visible_text(random.choice([country.text for country in dropdown.options[1:]]))
+        with allure.step('Enter city'):
+            self.element_is_clickable(self.locators.CITY).send_keys(person.city)
 
+    @allure.step('Save address')
     def save_address(self):
         self.element_is_clickable(self.locators.SAVE_ADDRESS_BUTTON).click()
 
@@ -114,16 +126,18 @@ class FormsPage(BasePage):
         except TimeoutException:
             return None
 
-    # F04
+    @allure.step('Select random interests')
     def select_random_interests(self):
         interests = [interest.text for interest in self.elements_are_visible(self.locators.INTERESTS_TITLES)]
         interests_to_select = random.choices(interests, k=random.randrange(1, len(interests)+1))
         for item in interests_to_select:
             self.element_is_clickable(self.locators.interests_checkbox(item)).click()
 
+    @allure.step('Save interests')
     def save_interests(self):
         self.element_is_clickable(self.locators.SAVE_INTERESTS_BUTTON).click()
 
+    @allure.step('Reset interests')
     def reset_interests(self):
         self.element_is_clickable(self.locators.INTERESTS_RESET).click()
 
@@ -139,16 +153,19 @@ class FormsPage(BasePage):
         except TimeoutException:
             return None
 
-    # F05
+    @allure.step('Enter account password "{password}"')
     def enter_account_password(self, password):
         self.element_is_clickable(self.locators.ACCOUNT_PASSWORD).send_keys(password)
 
+    @allure.step('Re-enter password "{password}"')
     def enter_account_confirm_password(self, password):
         self.element_is_clickable(self.locators.ACCOUNT_CONFIRM_PASSWORD).send_keys(password)
 
+    @allure.step('Check Terms checkbox')
     def check_agree(self):
         self.element_is_clickable(self.locators.AGREE_CHECKBOX).click()
 
+    @allure.step('Submit')
     def submit(self):
         self.element_is_clickable(self.locators.SUBMIT_BUTTON).click()
 
@@ -173,6 +190,7 @@ class FormsPage(BasePage):
         except TimeoutException:
             return None
 
+    @allure.step('Submit all forms')
     def submit_all_forms(self):
         self.login()
         self.save_details()
@@ -193,6 +211,7 @@ class DataTablePage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
     
+    @allure.step('Open the Data Table page')
     def open(self):
         return super().open(self.PAGE_URL)
 
@@ -219,26 +238,30 @@ class DataTablePage(BasePage):
 
     @property
     def books_count(self):
-        return int(self.element_is_visible(self.locators.BOOKS_COUNT).text.split()[0])
-        
+        return int(self.element_is_visible(self.locators.BOOKS_COUNT).text.split()[0])   
+    
+    @allure.step('Type "{text}" into search field')
     def table_search(self, text):
         self.element_is_clickable(self.locators.SEARCH).send_keys(text)
 
     def count_pages(self):
         return len(self.elements_are_visible(self.locators.PAGES))
     
+    @allure.step('Go to page {page_num}')
     def go_to_page(self, page_num):
         self.element_is_clickable(self.locators.page(page_num), error_message='No such page').click()
 
     def page_is_current(self, page_num):
         return self.element_is_visible(self.locators.page(page_num)).get_attribute('aria-current') == 'page'
         
+    @allure.step('Click column {column_num} header to sort')
     def sort(self, column_num):
         self.element_is_clickable(self.locators.header(column_num), error_message='Can\'t sort by this column').click()
 
     def column_sort_type(self, column_num):
         return self.element_is_visible(self.locators.header(column_num)).get_attribute('aria-sort') 
 
+    @allure.step('Click "Edit" in row {row_num}')
     def edit_row(self, row_num):
         self.element_is_clickable(self.locators.edit_button(row_num), error_message='No such row').click()
 
@@ -250,14 +273,17 @@ class DataTablePage(BasePage):
         except TimeoutException:
             return False
 
+    @allure.step('Edit book name with "{new_book_name}"')
     def edit_book_name(self, new_book_name):
         name_input = self.element_is_clickable(self.locators.EDIT_BOOK_NAME)
         name_input.clear()
         name_input.send_keys(new_book_name)
 
+    @allure.step('Save changes')
     def save_changes(self):
         self.element_is_clickable(self.locators.EDIT_BOOK_SAVE).click()
 
+    @allure.step('Click "+ Add book"')
     def add_new_book(self):
         self.element_is_clickable(self.locators.ADD_BOOK_BUTTON).click()
 
@@ -269,14 +295,20 @@ class DataTablePage(BasePage):
         except TimeoutException:
             return False
 
+    @allure.step('Fill required fields in new book dialog')
     def fill_new_book_required_fields(self, book):
-        self.element_is_clickable(self.locators.NEW_BOOK_NAME).send_keys(book.name)
-        self.element_is_clickable(self.locators.NEW_BOOK_AUTHOR).send_keys(book.author)
-        self.dropdown(self.locators.NEW_BOOK_GENRE).select_by_visible_text(book.genre)
+        with allure.step('Enter book name'):
+            self.element_is_clickable(self.locators.NEW_BOOK_NAME).send_keys(book.name)
+        with allure.step('Enter book author'):
+            self.element_is_clickable(self.locators.NEW_BOOK_AUTHOR).send_keys(book.author)
+        with allure.step('Select genre'):
+            self.dropdown(self.locators.NEW_BOOK_GENRE).select_by_visible_text(book.genre)
 
+    @allure.step('Save new book')
     def save_new_book(self):
         self.element_is_clickable(self.locators.SAVE_NEW_BOOK).click()
 
+    @allure.step('Delete row {row_num}')
     def delete_row(self, row_num):
         self.element_is_clickable(self.locators.delete_button(row_num), error_message='No such row').click()
 
@@ -288,6 +320,7 @@ class DataTablePage(BasePage):
         except TimeoutException:
             return False
 
+    @allure.step('Confirm delete')
     def confirm_delete(self):
         self.element_is_clickable(self.locators.CONFIRM_DELETE).click()
 
@@ -303,16 +336,21 @@ class AlertsDialogsPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
 
+    @allure.step('Open the Alerts & Dialogs page')
     def open(self):
         return super().open(self.PAGE_URL)
  
+    @allure.step('Open info dialog')
     def open_info_dialog(self):
         self.element_is_clickable(self.locators.INFO_DIALOG_BUTTON).click()          
-        return self.element_is_visible(self.locators.INFO_DIALOG, error_message='Info dialog did not appear')
+        with allure.step('Wait info dialog to appear'):
+            return self.element_is_visible(self.locators.INFO_DIALOG, error_message='Info dialog did not appear')
     
+    @allure.step('Close info dialog')
     def close_info_dialog(self):
         self.element_is_clickable(self.locators.INFO_DIALOG_CLOSE_BUTTON).click()
-        self.element_is_not_visible(self.locators.INFO_DIALOG, error_message= 'Info dialog did not disappear')
+        with allure.step('Wait info dialog to disappear'):
+            self.element_is_not_visible(self.locators.INFO_DIALOG, error_message= 'Info dialog did not disappear')
 
     @property
     def info_dialog_title(self):
@@ -322,45 +360,59 @@ class AlertsDialogsPage(BasePage):
     def info_dialog_result_message(self):
         return self.element_is_visible(self.locators.CLOSE_INFO_DIALOG_RESULT).text
 
+    @allure.step('Open confirm dialog')
     def open_confirm_dialog(self):
         self.element_is_clickable(self.locators.CONFIRM_DIALOG_BUTTON).click()
-        return self.element_is_visible(self.locators.CONFIRM_DIALOG, error_message='Confirm dialog did not appear')
+        with allure.step('Wait confirm dialog to appear'):
+            return self.element_is_visible(self.locators.CONFIRM_DIALOG, error_message='Confirm dialog did not appear')
 
+    @allure.step('Confirm')
     def confirm(self):
         self.element_is_clickable(self.locators.CONFIRM_DIALOG_OK_BUTTON).click()
-        self.element_is_not_present(self.locators.CONFIRM_DIALOG, error_message='Confirm dialog is still in the DOM')
+        with allure.step('Wait confirm dialog to disappear'):
+            self.element_is_not_present(self.locators.CONFIRM_DIALOG, error_message='Confirm dialog is still in the DOM')
 
     @property
     def confirm_dialog_result_message(self):
         return self.element_is_visible(self.locators.CONFIRM_RESULT).text
 
+    @allure.step('Open delete dialog')
     def open_delete_dialog(self):
         self.element_is_clickable(self.locators.DELETE_DIALOG_BUTTON).click()
-        return self.element_is_visible(self.locators.DELETE_DIALOG, error_message='Delete dialog did not appear')
+        with allure.step('Wait delete dialog to appear'):
+            return self.element_is_visible(self.locators.DELETE_DIALOG, error_message='Delete dialog did not appear')
 
+    @allure.step('Delete account')
     def delete_account(self):
         self.element_is_clickable(self.locators.DELETE_ACCOUNT_BUTTON).click()
-        self.element_is_not_visible(self.locators.DELETE_DIALOG, error_message = 'Delete dialog did not disappear')
+        with allure.step('Wait delete dialog to disappear'):
+            self.element_is_not_visible(self.locators.DELETE_DIALOG, error_message = 'Delete dialog did not disappear')
 
     @property
     def delete_dialog_result_message(self):
         return self.element_is_visible(self.locators.DELETE_RESULT).text
 
+    @allure.step('Open keyboard dialog')
     def open_keyboard_dialog(self):
         self.element_is_clickable(self.locators.KEYBOARD_DIALOG_BUTTON).click()
-        return self.element_is_visible(self.locators.KEYBOARD_DIALOG, error_message='Keyboard dialog did not appear')
+        with allure.step('Wait keyboard dialog to appear'):
+            return self.element_is_visible(self.locators.KEYBOARD_DIALOG, error_message='Keyboard dialog did not appear')
 
+    @allure.step('Press ESCAPE key')
     def escape(self):
         self.action.send_keys(Keys.ESCAPE).perform()
-        self.element_is_not_visible(self.locators.KEYBOARD_DIALOG, error_message = 'Keyboard dialog did not disappear')
+        with allure.step('Wait keyboard dialog to disappear'):
+            self.element_is_not_visible(self.locators.KEYBOARD_DIALOG, error_message = 'Keyboard dialog did not disappear')
 
     @property
     def keyboard_dialog_result_message(self):
         return self.element_is_visible(self.locators.ESCAPE_RESULT).text
 
+    @allure.step('Dismiss session expiring notification')
     def open_session_expiring_dialog(self):
         self.element_is_clickable(self.locators.SESSION_EXPIRING_DISMISS_BUTTON).click()
-        return self.element_is_visible(self.locators.DISMISS_DIALOG, error_message='Dismiss dialog did not appear')
+        with allure.step('Wait notification dialog to appear'):
+            return self.element_is_visible(self.locators.DISMISS_DIALOG, error_message='Dismiss dialog did not appear')
 
     @property
     def dismiss_dialog_data_notif_id(self):
@@ -370,9 +422,11 @@ class AlertsDialogsPage(BasePage):
     def dismiss_dialog_title(self):
         return self.element_is_visible(self.locators.DISMISS_DIALOG_TITLE).text
 
+    @allure.step('Confirm')
     def dismiss(self):
         self.element_is_clickable(self.locators.DISMISS_BUTTON).click()
-        self.element_is_not_visible(self.locators.DISMISS_DIALOG, error_message='Dismiss dialog did not disappear')
+        with allure.step('Wait notification dialog to disappear'):
+            self.element_is_not_visible(self.locators.DISMISS_DIALOG, error_message='Dismiss dialog did not disappear')
 
     @property
     def dismiss_dialog_result_message(self):
@@ -387,6 +441,7 @@ class DatePickerPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
     
+    @allure.step('Open the Date Picker page')
     def open(self):
         page = super().open(self.PAGE_URL)
         self.wait_for_page_load()
@@ -404,6 +459,7 @@ class DatePickerPage(BasePage):
         """
         return datetime.strptime(date, '%Y-%m-%d').strftime('%d-%m-%Y')
 
+    @allure.step('Type "{date}" into basic date input')
     def enter_basic_date(self, date):
         self.element_is_present(self.locators.BASIC_DATE_INPUT).send_keys(self.format_date(date))
 
@@ -411,16 +467,20 @@ class DatePickerPage(BasePage):
     def selected_basic_date(self):
         return self.element_is_present(self.locators.BASIC_DATE_INPUT).get_attribute('value')
 
+    @allure.step('Click "Pick a date"')
     def click_pick_a_date(self):
         self.element_is_clickable(self.locators.PICK_A_DATE_BUTTON).click()
 
+    @allure.step('Select date "{date}"')
     def calendar_select_date(self, date):
         date_formatted = datetime.strptime(date, '%Y-%m-%d')
         month_year = date_formatted.strftime('%B %Y')
         direction = self.locators.CALENDAR_PREVIOUS if date_formatted < datetime.now() else self.locators.CALENDAR_NEXT
-        while self.element_is_visible(self.locators.CALENDAR_HEADER).text != month_year:
-            self.element_is_clickable(direction).click()
-        self.element_is_clickable(self.locators.calendar_date(date)).click()
+        with allure.step(f'Navigate to target calendar page "{month_year}"'):
+            while self.element_is_visible(self.locators.CALENDAR_HEADER).text != month_year:
+                self.element_is_clickable(direction).click()
+        with allure.step('Select the date'):
+            self.element_is_clickable(self.locators.calendar_date(date)).click()
 
     @property
     def calendar_panel_is_visible(self):
@@ -434,9 +494,11 @@ class DatePickerPage(BasePage):
     def calendar_select_result(self):
         return self.element_is_visible(self.locators.CALENDAR_RESULT).text
     
+    @allure.step('Enter Start date "{date}"')    
     def range_select_start_date(self, date):
         self.element_is_clickable(self.locators.RANGE_START_INPUT).send_keys(self.format_date(date))
 
+    @allure.step('Enter End date "{date}"')
     def range_select_end_date(self, date):
         self.element_is_clickable(self.locators.RANGE_END_INPUT).send_keys(self.format_date(date))
 
@@ -444,6 +506,7 @@ class DatePickerPage(BasePage):
     def range_select_result(self):
         return self.element_is_visible(self.locators.RANGE_RESULT).text
 
+    @allure.step('Enter book appointment date "{date}"')
     def book_appointment_select_date(self, date):
         self.element_is_clickable(self.locators.BOOK_APPOINTMENT_INPUT).send_keys(date)
 
@@ -460,33 +523,35 @@ class TabsWindowsPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
 
+    @allure.step('Open the Tabs & Windows page')
     def open(self):
         return super().open(self.PAGE_URL)
 
+    @allure.step('Open Scenario 1 link')
     def open_scenario1_link(self):
         self.element_is_clickable(self.locators.OPEN_LINK_BUTTON).click()
     
+    @allure.step('Open Scenario 3 link and switch to new tab')
     def open_and_switch_to_scenario3_link(self):
-        self.click_and_switch_to_new_tab(
-            self.locators.OPEN_AND_RETURN_BUTTON
-        )
+        self.click_and_switch_to_new_tab(self.locators.OPEN_AND_RETURN_BUTTON)
 
     @property
     def return_message(self):
         return self.element_is_visible(self.locators.RETURN_MESSAGE).text
     
+    @allure.step('Open Scenario 4 link and switch to new tab')
     def open_and_switch_to_scenario4_link(self):
-        self.click_and_switch_to_new_tab(
-            self.locators.OPEN_AND_ASSERT_BUTTON
-        )
+        self.click_and_switch_to_new_tab(self.locators.OPEN_AND_ASSERT_BUTTON)
 
     @property
     def scenario4_link_url(self):
         return self.element_is_present(self.locators.OPEN_AND_ASSERT_BUTTON).get_attribute('href')
 
+    @allure.step('Open Scenario 5 link and switch to new tab')
     def open_and_switch_to_scenario5_link(self):
         self.click_and_switch_to_new_tab(self.locators.OPEN_AND_CLOSE_TAB_BUTTON)
 
+    @allure.step('Go to original tab')
     def go_to_original_tab(self):
         original_tab = self.opened_tabs[0]
         self.driver.switch_to.window(original_tab)
@@ -500,9 +565,11 @@ class MultiSelectPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
 
+    @allure.step('Open the Multi Select page')
     def open(self):
         return super().open(self.PAGE_URL)
 
+    @allure.step('Select single option "{option_text}"')
     def scenario1_select_option(self, option_text):
         self.dropdown(self.locators.SCENARIO1_MULTISELECT).select_by_visible_text(option_text)
 
@@ -510,6 +577,7 @@ class MultiSelectPage(BasePage):
     def scenario1_selected_options(self):
         return [option.text for option in self.dropdown(self.locators.SCENARIO1_MULTISELECT).all_selected_options]
 
+    @allure.step('Select multiple options "{option_text_list}"')
     def scenario2_select_options(self, option_text_list):
         for option in option_text_list:
             self.dropdown(self.locators.SCENARIO2_MULTISELECT).select_by_visible_text(option)
@@ -518,9 +586,11 @@ class MultiSelectPage(BasePage):
     def scenario2_selected_options(self):
         return [option.text for option in self.dropdown(self.locators.SCENARIO2_MULTISELECT).all_selected_options]
 
+    @allure.step('Click "Pre-select All"')
     def scenario3_preselect_all(self):
         self.element_is_clickable(self.locators.PRESELECT_ALL_BUTTON).click()
 
+    @allure.step('Deselect option "{option_text}"')
     def scenario3_deselect_option(self, option_text):
         self.dropdown(self.locators.SCENARIO3_MULTISELECT).deselect_by_visible_text(option_text)
 
@@ -528,9 +598,11 @@ class MultiSelectPage(BasePage):
     def scenario3_selected_options(self):
         return [option.text for option in self.dropdown(self.locators.SCENARIO3_MULTISELECT).all_selected_options]
 
+    @allure.step('Open Scenario 4 "Select frameworks" multiselect')
     def scenario4_open_multiselect(self):
         self.element_is_clickable(self.locators.SCENARIO4_SELECT_FRAMEWORKS_BUTTON).click()
 
+    @allure.step('Select option "{option_text}"')
     def scenario4_select_option(self, option_text):
         self.element_is_clickable(self.locators.scenario4_option(option_text)).click()
 
@@ -545,6 +617,7 @@ class MultiSelectPage(BasePage):
         except TimeoutException:
             return False
 
+    @allure.step('Open Scenario 5 "Select frameworks" multiselect')
     def scenario5_open_multiselect(self):
         self.element_is_clickable(self.locators.SCENARIO5_SELECT_FRAMEWORKS_BUTTON).click()
 
@@ -552,9 +625,11 @@ class MultiSelectPage(BasePage):
     def scenario5_options(self):
         return [option.text for option in self.elements_are_visible(self.locators.SCENARIO5_OPTIONS)]
 
+    @allure.step('Click "Select all"')
     def scenario5_select_all(self):
         self.element_is_clickable(self.locators.SCENARIO5_SELECT_ALL_BUTTON).click()
 
+    @allure.step('Click "Clear all"')
     def scenario5_clear_all(self):
         self.element_is_clickable(self.locators.SCENARIO5_CLEAR_ALL_BUTTON).click()
         
@@ -574,6 +649,7 @@ class MultiSelectPage(BasePage):
         except ValueError:
             return 0
 
+    @allure.step('Click "{tag_text}" tag\'s close button')
     def scenario6_remove_tag(self, tag_text):
         self.element_is_clickable(self.locators.scenario6_tag_remove_button(tag_text)).click()
 
@@ -584,9 +660,11 @@ class MultiSelectPage(BasePage):
         except TimeoutException:
             return False
 
+    @allure.step('Type "{text}" into search field')
     def scenario7_search(self, text):
         self.element_is_clickable(self.locators.SCENARIO7_SEARCH).send_keys(text)
-        
+
+    @allure.step('Select all filtered options')    
     def scenario7_select_all_filtered_options(self):
         options = self.elements_are_visible(self.locators.SCENARIO7_FILTERED_OPTIONS)
         for option in options:
@@ -609,9 +687,11 @@ class UploadPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
 
+    @allure.step('Open the Upload page')
     def open(self):
         return super().open(self.PAGE_URL)
     
+    @allure.step('Upload file for Scenario {scenario}')
     def upload_file_for_scenario(self, scenario:int, path: Path):
         try:
             input_locator = self.locators.SCENARIO_INPUTS[scenario]
@@ -624,6 +704,7 @@ class UploadPage(BasePage):
     def scenario1_upload_result(self):
         return self.element_is_visible(self.locators.SCENARIO1_UPLOAD_RESULT).text
 
+    @allure.step('Upload multiple files')
     def scenario2_upload_multiple_files(self, test_files_folder: Path):
         files = list(test_files_folder.iterdir())
         file_paths = '\n'.join(str(file) for file in files)
@@ -673,9 +754,11 @@ class UploadPage(BasePage):
     def scenario7_uploaded_files(self):
         return self.element_is_visible(self.locators.SCENARIO7_RESULT).text
     
+    @allure.step('Click upload')
     def scenario8_click_upload(self):
         self.element_is_clickable(self.locators.SCENARIO8_UPLOAD_BUTTON).click()
 
+    @allure.step('Wait progress to be 100')
     def scenario8_wait_progress_to_be_100(self):
         return self.wait_for_element_attribute_value('aria-valuenow', '100', self.locators.SCENARIO8_PROGRESS_BAR, 15)
 
@@ -696,15 +779,19 @@ class IFramesPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
 
+    @allure.step('Open the IFrames page')
     def open(self):
         return super().open(self.PAGE_URL)
 
+    @allure.step('Go to Basic iframe')
     def go_to_basic_iframe(self):
         self.switch_to_iframe(self.locators.BASIC_IFRAME)
 
-    def enter_the_name(self, name):
+    @allure.step('Enter name "{name}"')
+    def enter_name(self, name):
         self.element_is_clickable(self.locators.NAME_INPUT).send_keys(name)
 
+    @allure.step('Submit')
     def submit_name(self):
         self.element_is_clickable(self.locators.SUBMIT_NAME_BUTTON).click()
 
@@ -712,9 +799,11 @@ class IFramesPage(BasePage):
     def submit_result_message(self):
         return self.element_is_visible(self.locators.SUBMIT_NAME_RESULT).text
 
+    @allure.step('Go to Language preferences iframe')
     def go_to_language_prefs_iframe(self):
         self.switch_to_iframe(self.locators.LANGUAGE_PREFS_IFRAME)
 
+    @allure.step('Select language "{option}"')
     def select_dropdown_option(self, option):
         dropdown = self.dropdown(self.locators.LANGUAGE_DROPDOWN)
         if option == 'random':
@@ -731,6 +820,7 @@ class IFramesPage(BasePage):
         dropdown = self.dropdown(self.locators.LANGUAGE_DROPDOWN)
         return dropdown.first_selected_option.get_attribute('value')
 
+    @allure.step('Agree to terms')
     def agree_to_terms(self):
         self.element_is_clickable(self.locators.AGREE_CHECKBOX).click()
 
@@ -738,6 +828,7 @@ class IFramesPage(BasePage):
     def agreed(self):
         return self.element_is_visible(self.locators.AGREE_CHECKBOX).is_selected()
 
+    @allure.step('Save preferences')
     def save_prefs(self):
         self.element_is_clickable(self.locators.SAVE_PREFS_BUTTON).click()
 
@@ -745,6 +836,7 @@ class IFramesPage(BasePage):
     def save_prefs_result_message(self):
         return self.element_is_visible(self.locators.SAVE_PREFS_RESULT).text
 
+    @allure.step('Go to iframe {num}')
     def go_to_multi_iframe(self, num):
         self.switch_to_iframe(self.locators.MULTI_IFRAMES[num])
 
@@ -752,6 +844,7 @@ class IFramesPage(BasePage):
     def multi_iframe_title(self):
         return self.element_is_visible(self.locators.MULTI_IFRAME_TITLE).text.lower()
 
+    @allure.step('Click button')
     def click_button_in_multi_iframe(self):
         self.element_is_clickable(self.locators.MULTI_BUTTON).click()
 
@@ -759,13 +852,18 @@ class IFramesPage(BasePage):
     def multi_iframe_result_message(self):
         return self.element_is_visible(self.locators.MULTI_RESULT).text.lower()
 
+    @allure.step('Go to Nested iframe')
     def open_nested_iframe(self):
-        self.switch_to_iframe(self.locators.OUTER_IFRAME)
-        self.switch_to_iframe(self.locators.INNER_IFRAME)
+        with allure.step('Switch to outer iframe'):
+            self.switch_to_iframe(self.locators.OUTER_IFRAME)
+        with allure.step('Switch to inner iframe'):
+            self.switch_to_iframe(self.locators.INNER_IFRAME)
         
+    @allure.step('Enter secret code "{secret_code}"')
     def enter_secret_code(self, secret_code):
         self.element_is_clickable(self.locators.SECRET_CODE_INPUT).send_keys(secret_code)
         
+    @allure.step('Unlock')    
     def unlock(self):
         self.element_is_clickable(self.locators.UNLOCK_BUTTON).click()
         
@@ -773,15 +871,19 @@ class IFramesPage(BasePage):
     def nested_iframe_result(self):
         return self.element_is_visible(self.locators.NESTED_FRAME_RESULT).text
         
+    @allure.step('Go to Dynamic content iframe')
     def open_dynamic_iframe(self):
         self.switch_to_iframe(self.locators.DYNAMIC_CONTENT_IFRAME)
         
+    @allure.step('Wait for dynamic content')
     def wait_for_dynamic_content(self):
         self.element_is_visible(self.locators.REVEAL_SECRET_BUTTON)
         
+    @allure.step('Enter reveal code "{reveal_code}"')
     def enter_reveal_code(self, reveal_code):
         self.element_is_clickable(self.locators.REVEAL_CODE_INPUT).send_keys(reveal_code)
         
+    @allure.step('Reveal secret')
     def reveal_secret(self):
         self.element_is_clickable(self.locators.REVEAL_SECRET_BUTTON).click()
         
@@ -789,9 +891,11 @@ class IFramesPage(BasePage):
     def dynamic_iframe_result(self):
         return self.element_is_visible(self.locators.DYNAMIC_CONTENT_IFRAME_RESULT).text
         
+    @allure.step('Go to Form validation iframe')
     def open_validation_iframe(self):
         self.switch_to_iframe(self.locators.VALIDATION_IFRAME)
         
+    @allure.step('Register')    
     def register(self):
         self.element_is_clickable(self.locators.REGISTER_BUTTON).click()
         

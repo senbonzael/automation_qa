@@ -1,7 +1,7 @@
 import pytest
 import allure
 
-@allure.feature('Advanced Elements')
+@allure.feature('Advanced Level Elements')
 class TestAdvancedElements:
     
     @allure.story('Dynamic Waits')
@@ -64,7 +64,7 @@ class TestAdvancedElements:
             assert 'Submit clicked' in result, f'Expected "Submit clicked" in result message, got: "{result}" result'
 
 
-    @allure.story('Drag and Drop')
+    @allure.story('Drag & Drop')
     class TestDragAndDrop:
         
         @allure.title('Item can be dragged to the drop zone')
