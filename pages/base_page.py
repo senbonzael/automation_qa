@@ -99,24 +99,29 @@ class BasePage:
             error_message if error_message else f'Element {str(locator)} is still selected after {timeout}s'
         )
     
-    def element_contains_text(self, target_text, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+    def element_contains_text(self, target_text:str, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until(
             EC.text_to_be_present_in_element(locator, target_text),
             error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} to content text "{target_text}"'
         )
 
-    def element_has_attribute(self, target_attribute, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+    def element_has_attribute(self, target_attribute:str, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until(
             EC.element_attribute_to_include(locator, target_attribute),
             error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} to have "{target_attribute}" attribute'
         )
     
-    def wait_for_element_attribute_value(self, target_attribute, target_value, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+    def wait_for_element_attribute_value(self, target_attribute:str, target_value, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
         return wait(self.driver, timeout).until(
             EC.text_to_be_present_in_element_attribute(locator, target_attribute, target_value),
             error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} attribute "{target_attribute}" to be "{target_value}"'
         )
     
+    def wait_for_element_css_property_to_change(self, target_property:str, initial_value, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+        return wait(self.driver, timeout).until(
+            lambda _: self.element_is_present(locator, 1).value_of_css_property(target_property) != initial_value, 
+            error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} css property "{target_property}" to change')
+        
     def scroll_to_element(self, element: WebElement|tuple) -> None:   
         if isinstance(element, tuple):
             element = self.element_is_present(element)

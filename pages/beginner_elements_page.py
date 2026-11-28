@@ -121,7 +121,7 @@ class ButtonsPage(BasePage):
     def home_button_label_text(self):
         return self.element_is_visible(self.locators.HOME_BUTTON).text
     
-    @allure.step('Click find location')
+    @allure.step('Click "Find Location" button')
     def click_find_location(self):
         self.element_is_clickable(self.locators.LOCATION_BUTTON).click()
 
@@ -140,7 +140,7 @@ class ButtonsPage(BasePage):
         message = self.element_is_visible(self.locators.GET_COORDINATES_RESULT).text
         return self._make_result_dict(message)
 
-    @allure.step('Click find my color')
+    @allure.step('Click "Find my color" button')
     def click_find_my_color(self):
         self.element_is_clickable(self.locators.COLOR_BUTTON).click()
 
@@ -212,8 +212,16 @@ class ButtonsPage(BasePage):
                 self.right_click_result_message}
         return messages
 
+    @allure.step('Hover over the "Find my color" button')
     def hover_on_color_button(self):
         self.action.move_to_element(self.element_is_visible(self.locators.COLOR_BUTTON)).perform()
+
+    def wait_for_button_color_change(self, color_before_hover):
+        initial_color = Color.from_string(color_before_hover).rgba
+        try:
+            return self.wait_for_element_css_property_to_change('background-color', initial_color, self.locators.COLOR_BUTTON)
+        except TimeoutException:
+            return None  
 
 
 class DropdownPage(BasePage):

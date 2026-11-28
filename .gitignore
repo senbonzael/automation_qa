@@ -6,4 +6,4 @@ _init_.py
 venv/
 .env
 DEBUG.py
-tests/allure_results/
+tests/allure-results/

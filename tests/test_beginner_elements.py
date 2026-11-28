@@ -1,5 +1,6 @@
 import pytest
 import allure
+import time
 
 @allure.feature('Beginner Level Elements')
 class TestBeginnerElements:
@@ -154,11 +155,10 @@ class TestBeginnerElements:
 
         @allure.title('Button color changes on hover')
         def test_color_button_hover(self, button_page):
-            before_hover = button_page.color_button_rgb
+            initial_color = button_page.color_button_rgb
             button_page.hover_on_color_button()
-            after_hover = button_page.color_button_rgb
 
-            assert before_hover != after_hover, 'Color button background wasn\'t changed on hover'
+            assert button_page.wait_for_button_color_change(initial_color), 'Color button background wasn\'t changed on hover'
 
 
         @allure.title('Only the targeted result changes after clicking a button')
