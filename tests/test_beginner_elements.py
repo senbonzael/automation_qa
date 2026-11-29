@@ -1,6 +1,5 @@
 import pytest
 import allure
-import time
 
 @allure.feature('Beginner Level Elements')
 class TestBeginnerElements:

@@ -1,6 +1,7 @@
 import pytest
 from config import TEST_FILES
 import allure
+from time import sleep
 
 @allure.feature('Intermediate Level Elements')
 class TestIntermediateElements:   
@@ -281,7 +282,7 @@ class TestIntermediateElements:
 
             assert dialog, 'Confirm dialog did not appear' 
 
-            dialogs_page.confirm()
+            dialogs_page.click_confirm()
             result = dialogs_page.confirm_dialog_result_message
 
             assert result == 'Submission confirmed!',  f'Expected "Submission confirmed!" result, got "{result}"'
@@ -290,7 +291,7 @@ class TestIntermediateElements:
         @allure.title('Delete button triggers the expected action and closes Delete dialog')
         def test_delete_account(self, dialogs_page):
             dialogs_page.open_delete_dialog()
-            dialogs_page.delete_account()
+            dialogs_page.click_delete()
             result = dialogs_page.delete_dialog_result_message
 
             assert result == 'Account deleted!',  f'Expected "Account deleted!" result, got "{result}"'
@@ -299,7 +300,7 @@ class TestIntermediateElements:
         @allure.title('Escape key dismisses Keyboard dialog')
         def test_close_dialog_pressing_escape(self, dialogs_page):
             dialogs_page.open_keyboard_dialog()
-            dialogs_page.escape()
+            dialogs_page.push_escape()
             result = dialogs_page.keyboard_dialog_result_message
 
             assert result == 'Dialog closed via Escape key',  f'Expected "Dialog closed via Escape key" result, got "{result}"'
@@ -316,7 +317,7 @@ class TestIntermediateElements:
             assert target_notif in title,  f'Expected dialog title to contain "{target_notif}", got title "{title}"'
             assert notif_id == 'notif-2',  f'Expected notif-id to be "notif-2", got "{notif_id}"'
 
-            dialogs_page.dismiss()
+            dialogs_page.click_dismiss()
             result = dialogs_page.dismiss_dialog_result_message
 
             assert result == f'{target_notif} — notification dismissed', f'Incorrect {target_notif} dialog result message: "{result}"'
@@ -601,6 +602,7 @@ class TestIntermediateElements:
             iframes_page.enter_name(name)
             iframes_page.submit_name()
             iframes_page.exit_iframe()
+            iframes_page
             result = iframes_page.submit_result_message
 
             assert 'Submitted' in result, f'Expected "Submitted" in result message, got "{result}" result'
@@ -632,6 +634,7 @@ class TestIntermediateElements:
             selected_option = iframes_page.dropdown_selected_value
             iframes_page.agree_to_terms()
             iframes_page.save_prefs()
+            sleep(2)
             iframes_page.exit_iframe()
             result = iframes_page.save_prefs_result_message
 

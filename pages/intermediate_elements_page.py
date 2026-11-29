@@ -328,7 +328,6 @@ class DataTablePage(BasePage):
 class AlertsDialogsPage(BasePage):
 
     # МОЖЕТ БЫТЬ УБРАТЬ ПОВТОРЕНИЯ
-    # И ПОМЕНЯТЬ НАЗВАНИЯ МЕТОДОВ НАЖАТИЯ КНОПОК
 
     PAGE_URL = '/alerts-dialogs'
     locators = AlertsDialogsPageLocators()
@@ -367,7 +366,7 @@ class AlertsDialogsPage(BasePage):
             return self.element_is_visible(self.locators.CONFIRM_DIALOG, error_message='Confirm dialog did not appear')
 
     @allure.step('Confirm')
-    def confirm(self):
+    def click_confirm(self):
         self.element_is_clickable(self.locators.CONFIRM_DIALOG_OK_BUTTON).click()
         with allure.step('Wait confirm dialog to disappear'):
             self.element_is_not_present(self.locators.CONFIRM_DIALOG, error_message='Confirm dialog is still in the DOM')
@@ -383,7 +382,7 @@ class AlertsDialogsPage(BasePage):
             return self.element_is_visible(self.locators.DELETE_DIALOG, error_message='Delete dialog did not appear')
 
     @allure.step('Delete account')
-    def delete_account(self):
+    def click_delete(self):
         self.element_is_clickable(self.locators.DELETE_ACCOUNT_BUTTON).click()
         with allure.step('Wait delete dialog to disappear'):
             self.element_is_not_visible(self.locators.DELETE_DIALOG, error_message = 'Delete dialog did not disappear')
@@ -399,7 +398,7 @@ class AlertsDialogsPage(BasePage):
             return self.element_is_visible(self.locators.KEYBOARD_DIALOG, error_message='Keyboard dialog did not appear')
 
     @allure.step('Press ESCAPE key')
-    def escape(self):
+    def push_escape(self):
         self.action.send_keys(Keys.ESCAPE).perform()
         with allure.step('Wait keyboard dialog to disappear'):
             self.element_is_not_visible(self.locators.KEYBOARD_DIALOG, error_message = 'Keyboard dialog did not disappear')
@@ -423,7 +422,7 @@ class AlertsDialogsPage(BasePage):
         return self.element_is_visible(self.locators.DISMISS_DIALOG_TITLE).text
 
     @allure.step('Confirm')
-    def dismiss(self):
+    def click_dismiss(self):
         self.element_is_clickable(self.locators.DISMISS_BUTTON).click()
         with allure.step('Wait notification dialog to disappear'):
             self.element_is_not_visible(self.locators.DISMISS_DIALOG, error_message='Dismiss dialog did not disappear')
@@ -789,7 +788,9 @@ class IFramesPage(BasePage):
 
     @allure.step('Enter name "{name}"')
     def enter_name(self, name):
-        self.element_is_clickable(self.locators.NAME_INPUT).send_keys(name)
+        name_input = self.element_is_clickable(self.locators.NAME_INPUT)
+        name_input.click()
+        name_input.send_keys(name)
 
     @allure.step('Submit')
     def submit_name(self):
@@ -797,7 +798,7 @@ class IFramesPage(BasePage):
 
     @property
     def submit_result_message(self):
-        return self.element_is_visible(self.locators.SUBMIT_NAME_RESULT).text
+        return self.wait_for_element_text(self.locators.SUBMIT_NAME_RESULT, 5)
 
     @allure.step('Go to Language preferences iframe')
     def go_to_language_prefs_iframe(self):
@@ -834,7 +835,7 @@ class IFramesPage(BasePage):
 
     @property
     def save_prefs_result_message(self):
-        return self.element_is_visible(self.locators.SAVE_PREFS_RESULT).text
+        return self.wait_for_element_text(self.locators.SAVE_PREFS_RESULT, 5)
 
     @allure.step('Go to iframe {num}')
     def go_to_multi_iframe(self, num):
@@ -850,8 +851,8 @@ class IFramesPage(BasePage):
 
     @property
     def multi_iframe_result_message(self):
-        return self.element_is_visible(self.locators.MULTI_RESULT).text.lower()
-
+        return self.wait_for_element_text(self.locators.MULTI_RESULT, 5).lower()
+        
     @allure.step('Go to Nested iframe')
     def open_nested_iframe(self):
         with allure.step('Switch to outer iframe'):
@@ -861,15 +862,17 @@ class IFramesPage(BasePage):
         
     @allure.step('Enter secret code "{secret_code}"')
     def enter_secret_code(self, secret_code):
-        self.element_is_clickable(self.locators.SECRET_CODE_INPUT).send_keys(secret_code)
-        
+        code_input = self.element_is_clickable(self.locators.SECRET_CODE_INPUT)
+        code_input.click()
+        code_input.send_keys(secret_code)
+
     @allure.step('Unlock')    
     def unlock(self):
         self.element_is_clickable(self.locators.UNLOCK_BUTTON).click()
         
     @property
     def nested_iframe_result(self):
-        return self.element_is_visible(self.locators.NESTED_FRAME_RESULT).text
+        return self.wait_for_element_text(self.locators.NESTED_FRAME_RESULT, 5)
         
     @allure.step('Go to Dynamic content iframe')
     def open_dynamic_iframe(self):
@@ -881,15 +884,17 @@ class IFramesPage(BasePage):
         
     @allure.step('Enter reveal code "{reveal_code}"')
     def enter_reveal_code(self, reveal_code):
-        self.element_is_clickable(self.locators.REVEAL_CODE_INPUT).send_keys(reveal_code)
-        
+        code_input = self.element_is_clickable(self.locators.REVEAL_CODE_INPUT)
+        code_input.click()
+        code_input.send_keys(reveal_code)
+
     @allure.step('Reveal secret')
     def reveal_secret(self):
         self.element_is_clickable(self.locators.REVEAL_SECRET_BUTTON).click()
         
     @property
     def dynamic_iframe_result(self):
-        return self.element_is_visible(self.locators.DYNAMIC_CONTENT_IFRAME_RESULT).text
+        return self.wait_for_element_text(self.locators.DYNAMIC_CONTENT_IFRAME_RESULT, 5)
         
     @allure.step('Go to Form validation iframe')
     def open_validation_iframe(self):

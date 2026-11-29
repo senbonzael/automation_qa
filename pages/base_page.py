@@ -122,6 +122,16 @@ class BasePage:
             lambda _: self.element_is_present(locator, 1).value_of_css_property(target_property) != initial_value, 
             error_message if error_message else f'Timed out after {timeout}s waiting for element {str(locator)} css property "{target_property}" to change')
         
+    def wait_for_element_text(self, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+        element = self.element_is_visible(locator)
+        initial_text = element.text
+        try:
+            wait(self.driver, timeout).until(
+                EC.none_of(EC.text_to_be_present_in_element(locator, initial_text)))
+            return element.text
+        except:
+            return initial_text
+
     def scroll_to_element(self, element: WebElement|tuple) -> None:   
         if isinstance(element, tuple):
             element = self.element_is_present(element)
@@ -165,9 +175,8 @@ class BasePage:
         )
 
     def switch_to_iframe(self, frame: WebElement|tuple):
-        if type(frame) == tuple:
-            frame = self.element_is_present(frame)
-        self.driver.switch_to.frame(frame)
+        frame_element = self.scroll_to_element(frame)
+        self.driver.switch_to.frame(frame_element)
 
     def exit_iframe(self):
         self.driver.switch_to.default_content()
