@@ -35,6 +35,6 @@ def pytest_runtest_makereport(item, call):
         if driver:
             try:
                 attach = driver.get_screenshot_as_png()
-                allure.attach(attach, f'Screenshot {datetime.today().strftime('%d.%m.%Y %H:%M:%S')}', allure.attachment_type.PNG)
-            except WebDriverException:
-                pass
+                allure.attach(attach, f'Screenshot {datetime.today().strftime("%d.%m.%Y %H:%M:%S")}', allure.attachment_type.PNG)
+            except Exception as e:
+                allure.attach(str(e), 'Screenshot failed', allure.attachment_type.TEXT)

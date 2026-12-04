@@ -31,16 +31,17 @@ class BasePage:
 
     @staticmethod
     def element_str(element:WebElement|tuple):
+        # метод для читаемого представления элемента в сообщениях об ошибке в методах ожидания элементов
         if isinstance(element, WebElement):
             role = element.aria_role
             acc_name = element.accessible_name
             tag = element.tag_name
             if role and acc_name:
-                result = f"WebElement: <{tag} role='{role}' name='{acc_name}'>"
+                result = f'WebElement: <{tag} role="{role}" name="{acc_name}">'
             elif acc_name:
-                result = f"WebElement: <{tag} name='{acc_name}'>"
+                result = f'WebElement: <{tag} name="{acc_name}">'
             else:
-                result = f"WebElement: <{tag} class={element.get_attribute("class")}"
+                result = f'WebElement: <{tag} class={element.get_attribute("class")}'
         else:
             result = str(element)
         return result 

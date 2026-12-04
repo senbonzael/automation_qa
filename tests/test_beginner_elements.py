@@ -92,8 +92,8 @@ class TestBeginnerElements:
             result = button_page.location_result
             actual_position = button_page.location_button_x_and_y
 
-            assert actual_position['x'] == result['x'], f'Incorrect button X position in result message. Expected {actual_position['x']} got {result['x']}'
-            assert actual_position['y'] == result['y'], f'Incorrect button Y position in result message. Expected {actual_position['y']} got {result['y']}'      
+            assert actual_position['x'] == result['x'], f'Incorrect button X position in result message. Expected {actual_position["x"]} got {result["x"]}'
+            assert actual_position['y'] == result['y'], f'Incorrect button Y position in result message. Expected {actual_position["y"]} got {result["y"]}'      
             
 
         @allure.title('Button color is returned correctly')
@@ -111,8 +111,8 @@ class TestBeginnerElements:
             result = button_page.size_result
             actual_size = button_page.size_button_h_and_w
 
-            assert actual_size['height'] == result['h'], f'Incorrect button height. Expected {actual_size['height']}, got {result['h']}'
-            assert actual_size['width'] == result['w'], f'Incorrect button width. Expected {actual_size['width']}, got {result['w']}'
+            assert actual_size['height'] == result['h'], f'Incorrect button height. Expected {actual_size["height"]}, got {result["h"]}'
+            assert actual_size['width'] == result['w'], f'Incorrect button width. Expected {actual_size["width"]}, got {result["w"]}'
 
           
         @allure.title('Disabled button cannot be clicked')
@@ -297,25 +297,29 @@ class TestBeginnerElements:
         def test_prechecked_checkbox(self, radio_page):
             assert radio_page.subscribe_checkbox_is_checked, 'Subscribe checkbox is not prechecked'
 
+
+        @allure.title('Disabled checkbox cannot be interacted with')
+        def test_check_disabled_checkbox(self, radio_page):
             
-        @allure.title('Disabled checkbox is disabled')
-        def test_disabled_checkbox(self, radio_page):
             assert radio_page.disabled_checkbox_is_disabled, 'Disabled checkbox is not actually disabled'
-
             
-        @allure.title('Disabled radio button is disabled')
-        def test_disabled_radiobutton(self, radio_page):
-            assert radio_page.disabled_radiobutton_is_disabled, 'Disabled radiobutton is not actually disabled'
-
-
-        @allure.title('Disabled controls cannot be interacted with')
-        def test_check_disabled_controls(self, radio_page):
-            state_before = radio_page.assert_disabled_state()
+            state_before = radio_page.get_controls_state()
             radio_page.try_check_disabled_checkbox()
-            radio_page.try_check_disabled_radiobutton()
-            state_after = radio_page.assert_disabled_state()
+            state_after = radio_page.get_controls_state()
             
-            assert state_before == state_after, 'Disabled controls state changed after attempting to select them'
+            assert state_before == state_after, 'State of disabled controls changed after attempting to check disabled checkbox'
+        
+
+        @allure.title('Disabled radiobutton cannot be selected')
+        def test_check_disabled_radiobutton(self, radio_page):
+            
+            assert radio_page.disabled_radiobutton_is_disabled, 'Disabled radiobutton is not actually disabled'
+            
+            state_before = radio_page.get_controls_state()
+            radio_page.try_select_disabled_radiobutton()
+            state_after = radio_page.get_controls_state()
+            
+            assert state_before == state_after, 'State of disabled controls changed after attempting to select disabled radiobutton'
 
             
     @allure.story('Links')
@@ -376,8 +380,8 @@ class TestBeginnerElements:
             
             status = link_page.status
 
-            assert status['code'] in button_text,  f'Expected status code "{status["code"]}" in button text "{button_text}"'
-            assert status['text'] in button_text,  f'Expected status text "{status["text"]}" in button text "{button_text}"'
+            assert status['code'] in button_text, f'Expected status code "{status["code"]}" in button text "{button_text}"'
+            assert status['text'] in button_text, f'Expected status text "{status["text"]}" in button text "{button_text}"'
 
 
     @allure.story('Modal Windows')

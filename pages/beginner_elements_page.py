@@ -354,19 +354,19 @@ class RadioPage(BasePage):
     def disabled_radiobutton_is_disabled(self):
         return not self.element_is_visible(self.locators.DISABLED_RADIOBUTTON).is_enabled()
 
-    def assert_disabled_state(self):
+    def get_controls_state(self):
         self.element_is_clickable(self.locators.DISABLED_STATE_BUTTON).click()
         return self.element_is_visible(self.locators.DISABLED_STATE_MESSAGE)
     
-    @allure.step('Try to check the disabled checkbox')
+    @allure.step('Try to check disabled checkbox')
     def try_check_disabled_checkbox(self):
         try:
             self.element_is_clickable(self.locators.DISABLED_CHECKBOX)
         except TimeoutException:
             pass
 
-    @allure.step('Try to check the disabled radiobutton')
-    def try_check_disabled_radiobutton(self):
+    @allure.step('Try to select disabled radiobutton')
+    def try_select_disabled_radiobutton(self):
         try:
             self.element_is_clickable(self.locators.DISABLED_RADIOBUTTON)
         except TimeoutException:
