@@ -8,7 +8,7 @@ class TestBeginnerElements:
     @allure.story('Input Fields')
     class TestInput:
 
-        @allure.title('Movie name can be entered and submitted')
+        @allure.title('INP_001, INP_002: Movie name can be entered and submitted')
         @pytest.mark.parametrize('movie', ('Interstellar', 'The Matrix'))
         def test_type_into_field(self, input_page, movie):
             input_page.enter_movie_name(movie)
@@ -21,7 +21,7 @@ class TestBeginnerElements:
             result = input_page.movie_result_message
             assert movie in result,  f'Movie "{movie}" is not included in result message: "{result}"'
 
-        @allure.title('Text can be appended to existing content')
+        @allure.title('INP_004: Text can be appended to existing content')
         @pytest.mark.parametrize('text', ('Endgame', 'Infinity War'))
         def test_add_text_to_prefilled(self, input_page, text):
             prefilled_value = 'Avengers'
@@ -35,7 +35,7 @@ class TestBeginnerElements:
             result = input_page.append_result_message
             assert result == f'Current value: {prefilled_value}{text}',  f'Expected appended value "{prefilled_value}{text}", got "{result}"'
 
-        @allure.title('Current field value can be read')
+        @allure.title('INP_006: Current field value can be read')
         def test_read_field_value(self, input_page):
             input_page.click_read()
             field_value = input_page.read_field_value
@@ -43,7 +43,7 @@ class TestBeginnerElements:
             result = input_page.read_result_message
             assert result == f'Value: {field_value}',  f'Expected read result "Value: {field_value}", got "{result}"'
 
-        @allure.title('A populated field can be cleared')
+        @allure.title('INP_007: A populated field can be cleared')
         def test_clear_field(self, input_page):
             assert input_page.clear_field_value, 'Input field is empty before clearing'
 
@@ -53,7 +53,7 @@ class TestBeginnerElements:
             assert not input_page.clear_field_value, 'Input field was not cleared'
             assert 'Field cleared' in result, f'Unexpected clear result message: "{result}"'
 
-        @allure.title('Disabled input rejects keyboard input')
+        @allure.title('INP_008: Disabled input rejects keyboard input')
         def test_disabled_input(self, input_page):
             assert input_page.input_is_disabled, 'Input field is not disabled'
 
@@ -63,7 +63,7 @@ class TestBeginnerElements:
 
             assert before_type == after_type, 'Disabled input value changed after typing'
 
-        @allure.title('Readonly input cannot be edited')
+        @allure.title('INP_009: Readonly input cannot be edited')
         def test_readonly_input(self, input_page):
             assert input_page.input_is_readonly, 'Input field is not readonly'
 
@@ -77,7 +77,7 @@ class TestBeginnerElements:
     @allure.story('Buttons')
     class TestButtons:
 
-        @allure.title('Home button displays the correct text and triggers its action')
+        @allure.title('BTN_001, BTN_002: Home button displays the correct text and triggers its action')
         def test_go_home_button(self, button_page):
             assert  button_page.home_button_label_text == 'Go To Home', 'Incorrect Home button text'
 
@@ -86,7 +86,7 @@ class TestBeginnerElements:
             assert 'Home' in result, f'"Home" is not included in result message: "{result}" after "Go To Home" button click'
 
 
-        @allure.title('Location button returns its correct position')
+        @allure.title('BTN_003: Location button returns its correct position')
         def test_location_button(self, button_page):
             button_page.click_find_location()
             result = button_page.location_result
@@ -96,7 +96,7 @@ class TestBeginnerElements:
             assert actual_position['y'] == result['y'], f'Incorrect button Y position in result message. Expected {actual_position["y"]} got {result["y"]}'      
             
 
-        @allure.title('Button color is returned correctly')
+        @allure.title('BTN_001: Button color is returned correctly')
         def test_button_color(self, button_page):
             button_page.click_find_my_color()
             result = button_page.color_result
@@ -105,7 +105,7 @@ class TestBeginnerElements:
             assert result == actual_color, f'Incorrect button color. Expected {actual_color}, got {result}'
             
 
-        @allure.title('Button size is returned correctly')
+        @allure.title('BTN_001: Button size is returned correctly')
         def test_button_size(self, button_page):
             button_page.click_know_size()
             result = button_page.size_result
@@ -115,19 +115,19 @@ class TestBeginnerElements:
             assert actual_size['width'] == result['w'], f'Incorrect button width. Expected {actual_size["width"]}, got {result["w"]}'
 
           
-        @allure.title('Disabled button cannot be clicked')
+        @allure.title('BTN_006: Disabled button cannot be clicked')
         def test_disabled_button(self, button_page):
             assert button_page.disabled_button_is_disabled, 'Disabled button is not actually disabled'
 
 
-        @allure.title('Click-and-hold completes after 1.5 seconds')
+        @allure.title('BTN_013: Click-and-hold completes after 1.5 seconds')
         def test_click_and_hold_button(self, button_page):
             button_page.click_and_hold_button(1.5)
 
             assert button_page.click_and_hold_result_message == 'Held for 1.5s', 'Button hasn\'t been pressed'
 
 
-        @allure.title('Early button release does not report success')
+        @allure.title('BTN_013: Early button release does not report success')
         def test_hold_button_early_release(self, button_page):
             button_page.click_and_hold_button(1)
             expected_result = 'Released too early'
@@ -136,7 +136,7 @@ class TestBeginnerElements:
             assert expected_result in actual_result, f'Incorrect result message for early release: "{actual_result}" instead of "{expected_result}"'
 
 
-        @allure.title('Double-click button triggers a double-click action')
+        @allure.title('BTN_004: Double-click button triggers a double-click action')
         def test_double_click_button(self, button_page):
             button_page.double_click_button()
             result = button_page.double_click_result_message
@@ -144,7 +144,7 @@ class TestBeginnerElements:
             assert result == 'Double clicked!', f'Button was not double clicked. Got result message: {result}'
 
 
-        @allure.title('Right-click button opens the context action')
+        @allure.title('BTN_005: Right-click button opens the context action')
         def test_right_click_button(self, button_page):
             button_page.right_click_button()
             result = button_page.right_click_result_message
@@ -152,7 +152,7 @@ class TestBeginnerElements:
             assert result == 'Context menu triggered!', f'Right-click button did not open the context action. Got result message: {result}'
 
 
-        @allure.title('Button color changes on hover')
+        @allure.title('BTN_011: Button color changes on hover')
         def test_color_button_hover(self, button_page):
             initial_color = button_page.color_button_rgb
             button_page.hover_on_color_button()
@@ -160,7 +160,7 @@ class TestBeginnerElements:
             assert button_page.wait_for_button_color_change(initial_color), 'Color button background wasn\'t changed on hover'
 
 
-        @allure.title('Only the targeted result changes after clicking a button')
+        @allure.title('BTN_003: Only the targeted result changes after clicking a button')
         def test_only_targeted_result_change(self, button_page):
             results_before_click = button_page.all_result_messages
             button_page.click_go_home()
@@ -171,7 +171,7 @@ class TestBeginnerElements:
             assert difference == {button_page.go_home_result_message}, 'Unrelated results were modified after click' if len(difference)>1 else 'None of the results were modified after click'
             
 
-        @allure.title('Result state resets after page refresh')
+        @allure.title('BTN_012: Result state resets after page refresh')
         def test_results_reset_refresh(self, button_page):
             results_start = button_page.all_result_messages
 
@@ -188,7 +188,7 @@ class TestBeginnerElements:
     @allure.story('Dropdowns')
     class TestDropdown:
 
-        @allure.title('Fruit can be selected by visible text')
+        @allure.title('DD_001: Fruit can be selected by visible text')
         def test_select_apple_by_text(self, dropdown_page):
             dropdown_page.select_fruit_by_text('Apple')
             result = dropdown_page.selected_fruit_result
@@ -196,7 +196,7 @@ class TestBeginnerElements:
             assert 'Apple' in result,  f'Expected "Apple" in result message, got result "{result}"'
 
 
-        @allure.title('Country can be selected by value')
+        @allure.title('DD_003: Country can be selected by value')
         def test_select_india_by_value(self, dropdown_page):
             dropdown_page.select_country_by_value('india')
             selected_country = dropdown_page.selected_country
@@ -204,7 +204,7 @@ class TestBeginnerElements:
             assert selected_country == 'India',  f'Expected selected country "India", got result "{selected_country}"'
 
 
-        @allure.title('Last programming language option can be selected')
+        @allure.title('DD_005: Last programming language option can be selected')
         def test_select_last_language(self, dropdown_page):
             last_option = dropdown_page.all_language_options[-1]
             dropdown_page.select_language_by_text(last_option)
@@ -213,7 +213,7 @@ class TestBeginnerElements:
             assert last_option in result,  f'Expected "{last_option}" in result message, got result "{result}"'
 
 
-        @allure.title('Multiple superheroes can be selected')
+        @allure.title('DD_007: Multiple superheroes can be selected')
         def test_select_multiple_superheroes(self, dropdown_page):
             dropdown_page.select_superhero_by_text('Batman')
             dropdown_page.select_superhero_by_text('Aquaman')
@@ -223,14 +223,14 @@ class TestBeginnerElements:
             assert len(selected) == 2, f'Expected 2 selected superheroes, got {len(selected)}'
 
 
-        @allure.title('Priority dropdown can be opened')
+        @allure.title('DD_009: Priority dropdown can be opened')
         def test_custom_priority_dropdown(self, dropdown_page):
             dropdown_page.open_priority_dropdown()
 
             assert dropdown_page.priority_listbox_is_visible, 'Priority dropdown listbox is not visible'
 
 
-        @allure.title('High priority can be selected')
+        @allure.title('DD_010: High priority can be selected')
         def test_choose_high_priority(self, dropdown_page):
             priority_to_choose = 'High'
             dropdown_page.open_priority_dropdown()
@@ -240,7 +240,7 @@ class TestBeginnerElements:
             assert priority_to_choose in result, f'Expected "{priority_to_choose}" in result message, got result "{result}"'
 
 
-        @allure.title('Search city combobox filters options')
+        @allure.title('DD_012: Search city combobox filters options')
         def test_city_filters(self, dropdown_page):
             dropdown_page.fill_city_combobox('Pun')
             visible_options = dropdown_page.city_visible_options
@@ -251,14 +251,14 @@ class TestBeginnerElements:
     @allure.story('Radio & Checkbox')
     class TestRadio:
  
-        @allure.title('Terms checkbox can be checked')
+        @allure.title('RC_001: Terms checkbox can be checked')
         def test_check_basic_checkbox(self, radio_page):
             radio_page.click_terms_checkbox()
 
             assert radio_page.terms_are_accepted, 'Terms checkbox is not checked after clicking'
 
             
-        @allure.title('Terms checkbox can be unchecked')
+        @allure.title('RC_002: Terms checkbox can be unchecked')
         def test_uncheck_basic_checkbox(self, radio_page):
             radio_page.click_terms_checkbox()
             assert radio_page.terms_are_accepted, 'Terms checkbox is not checked after clicking'
@@ -267,7 +267,7 @@ class TestBeginnerElements:
             assert not radio_page.terms_are_accepted, 'Terms checkbox is still checked after clicking again'
    
             
-        @allure.title('Radio button can be selected from a group')
+        @allure.title('RC_003: Radio button can be selected from a group')
         def test_select_radiobutton_from_group(self, radio_page):
             radio_page.select_plan_radiobutton('Pro')
 
@@ -276,7 +276,7 @@ class TestBeginnerElements:
             assert not radio_page.plan_radiobutton_is_selected('Business'), 'Business radio button is selected unexpectedly'
 
             
-        @allure.title('Only one radio in a group can be selected at a time')
+        @allure.title('RC_004: Only one radio in a group can be selected at a time')
         def test_only_one_radiobutton_can_be_selected(self, radio_page):
             radio_page.select_plan_radiobutton('Starter')
             assert radio_page.plan_radiobutton_is_selected('Starter'), 'Starter radio button is not selected'
@@ -286,19 +286,19 @@ class TestBeginnerElements:
             assert not radio_page.plan_radiobutton_is_selected('Starter'), 'Starter radio button remained selected after selecting Pro'
             
             
-        @allure.title('All checkboxes in a group can be checked')
+        @allure.title('RC_005: All checkboxes in a group can be checked')
         def test_check_all_skill_checkboxes(self, radio_page):
             radio_page.select_all_skills()
 
             assert radio_page.all_skills_are_selected, 'Not all skill checkboxes are selected'
 
             
-        @allure.title('Subscribe checkbox is checked on page load')
+        @allure.title('RC_006: Subscribe checkbox is checked on page load')
         def test_prechecked_checkbox(self, radio_page):
             assert radio_page.subscribe_checkbox_is_checked, 'Subscribe checkbox is not prechecked'
 
 
-        @allure.title('Disabled checkbox cannot be interacted with')
+        @allure.title('RC_007: Disabled checkbox cannot be interacted with')
         def test_check_disabled_checkbox(self, radio_page):
             
             assert radio_page.disabled_checkbox_is_disabled, 'Disabled checkbox is not actually disabled'
@@ -310,7 +310,7 @@ class TestBeginnerElements:
             assert state_before == state_after, 'State of disabled controls changed after attempting to check disabled checkbox'
         
 
-        @allure.title('Disabled radiobutton cannot be selected')
+        @allure.title('RC_008: Disabled radiobutton cannot be selected')
         def test_check_disabled_radiobutton(self, radio_page):
             
             assert radio_page.disabled_radiobutton_is_disabled, 'Disabled radiobutton is not actually disabled'
@@ -325,7 +325,7 @@ class TestBeginnerElements:
     @allure.story('Links')
     class TestLinks:
 
-        @allure.title('Internal link navigates to the correct URL on click')
+        @allure.title('LNK_001: Internal link navigates to the correct URL on click')
         def test_internal_link_page_url(self, link_page):
             link_url = link_page.about_us_link_url
             link_page.open_about_us_link()
@@ -334,7 +334,7 @@ class TestBeginnerElements:
             assert current_url == link_url, f"Link {link_url} does not match actual url {current_url} after opening it"
 
 
-        @allure.title('Internal link opens in the same tab')
+        @allure.title('LNK_004: Internal link opens in the same tab')
         def test_internal_link_opens_in_same_tab(self, link_page):
             assert link_page.about_us_link_target != '_blank', 'Internal link has target="_blank"'
 
@@ -344,7 +344,7 @@ class TestBeginnerElements:
             assert opened_tabs == 1, f'Expected 1 opened tab, got {opened_tabs}'
 
 
-        @allure.title('External link opens in a new tab')
+        @allure.title('LNK_003: External link opens in a new tab')
         def test_external_link_opens_in_new_tab(self, link_page):
             assert link_page.selenium_course_link_target == '_blank', 'External link does not have target="_blank"'
 
@@ -357,14 +357,14 @@ class TestBeginnerElements:
             assert current_url.startswith(link_url),  f'Expected URL to start with "{link_url}", got "{current_url}"'
             
 
-        @allure.title('Broken link returns HTTP error status')
+        @allure.title('LNK_005: Broken link returns HTTP error status')
         def test_broken_link_error_status(self, link_page):
             status_code = link_page.get_broken_link_status_code()
 
             assert status_code >= 400, f"Incorrect broken link status code. Expected >= 400, got {status_code}"
 
             
-        @allure.title('Click on anchor link updates the URL')
+        @allure.title('LNK_013: Click on anchor link updates the URL')
         def test_link_anchor(self, link_page):
             anchor = link_page.anchor_href
             link_page.click_anchor_link()
@@ -373,7 +373,7 @@ class TestBeginnerElements:
             assert anchor in current_url,  f'Anchor "{anchor}" is not included in URL "{current_url}"'
         
 
-        @allure.title('Status code button displays the correct status')
+        @allure.title('LNK_014: Status code button displays the correct status')
         @pytest.mark.parametrize('status_code', ( 201, 204, 301, 400, 401, 403, 404))
         def test_status_code_button(self, link_page, status_code):
             button_text = link_page.click_status_code_button(status_code)
@@ -387,14 +387,14 @@ class TestBeginnerElements:
     @allure.story('Modal Windows')
     class TestModalWindows:
 
-        @allure.title('Simple modal can be opened')
+        @allure.title('MDL_001: Simple modal can be opened')
         def test_open_simple_modal(self, modal_page):
             modal_page.open_simple_modal()
 
             assert modal_page.simple_modal_is_visible, 'Simple modal wasn\'t opened'
             
 
-        @allure.title('Simple modal can be closed')
+        @allure.title('MDL_002: Simple modal can be closed')
         def test_close_simple_modal(self, modal_page):
             modal_page.open_simple_modal()
             modal_page.close_simple_modal()
@@ -407,7 +407,7 @@ class TestBeginnerElements:
             assert result == expected_result, f'Incorrect Simple modal result message: "{result}" instead of "{expected_result}"'
 
 
-        @allure.title('Course modal can be opened and shows the correct header')
+        @allure.title('MDL_003: Course modal can be opened and shows the correct header')
         def test_modal_from_card(self, modal_page):
             card_header = modal_page.hard_course_card_header
             modal_page.open_hard_course_details()
@@ -419,7 +419,7 @@ class TestBeginnerElements:
             assert card_header == modal_header, f'Hard course modal header "{modal_header}" does not match the card text "{card_header}"'
 
 
-        @allure.title('Course modal can be closed')
+        @allure.title('MDL_004: Course modal can be closed')
         def test_close_modal_from_card(self, modal_page):
             modal_page.open_hard_course_details()
             modal_page.close_hard_course_modal()
@@ -432,7 +432,7 @@ class TestBeginnerElements:
             assert result == expected_result, f'Incorrect Hard course modal result message: "{result}" instead of "{expected_result}"'
 
 
-        @allure.title('Dynamic ID Modal action can be confirmed')
+        @allure.title('MDL_005: Dynamic ID Modal action can be confirmed')
         def test_confirm_dynamic_id_modal(self, modal_page):
             modal_page.open_dynamic_modal()
             modal_page.confirm_action()
@@ -442,7 +442,7 @@ class TestBeginnerElements:
             assert result == expected_result, f'Incorrect Dynamic modal result message: "{result}" instead of "{expected_result}"'
 
 
-        @allure.title('Missing Locator Modal terms can be accepted')
+        @allure.title('MDL_006: Missing Locator Modal terms can be accepted')
         def test_accept_missing_locator_modal(self, modal_page):
             modal_page.open_challenge_modal()
             modal_page.accept_terms()
@@ -452,7 +452,7 @@ class TestBeginnerElements:
             assert result == expected_result, f'Incorrect Missing Locator modal result message: "{result}" instead of "{expected_result}"'
 
 
-        @allure.title('Modal can be closed by clicking outside')
+        @allure.title('MDL_008: Modal can be closed by clicking outside')
         def test_close_modal_by_clicking_outside(self, modal_page):
             modal_page.open_challenge_modal()
             modal_page.click_outside_challenge_modal()

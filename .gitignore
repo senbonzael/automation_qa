@@ -7,3 +7,5 @@ venv/
 .env
 DEBUG.py
 tests/allure-results/
+test-case-parse.py
+test-cases.html
