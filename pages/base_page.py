@@ -1,55 +1,108 @@
+from selenium.webdriver import Keys
+from config import TIMEOUT, BASE_URL
 from selenium.webdriver.support.ui import WebDriverWait as wait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.action_chains import ActionChains
-from config import TIMEOUT, BASE_URL
 from selenium.webdriver.support.select import Select
+from selenium.webdriver.remote.webelement import WebElement
+from selenium.webdriver.chrome.webdriver import WebDriver
+from selenium.common.exceptions import InvalidSwitchToTargetException, ElementNotInteractableException
 
 class BasePage:
 
     BASE_URL = BASE_URL
 
-    def __init__(self, driver):
+    def __init__(self, driver:WebDriver):
         self.driver = driver
         self.action = ActionChains(driver)
 
-    def open(self, url):
+    def open(self, url:str) -> None:
         self.driver.get(self.BASE_URL + url)
-    
-    def element_is_visible(self, locator, timeout=TIMEOUT):
+
+    def go_back(self):
+        self.driver.back()
+
+    def refresh(self):
+        self.driver.refresh()
+
+    @property
+    def url(self):
+        return self.driver.current_url
+
+    # ОТРЕДАКТИРОВАТЬ ERROR MESSAGE
+    def element_is_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
-            EC.visibility_of_element_located(locator)
+            EC.visibility_of_element_located(locator),
+            error_message
         )
     
-    def elements_are_visible(self, locator, timeout=TIMEOUT):
+    def elements_are_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
-            EC.visibility_of_all_elements_located(locator)
+            EC.visibility_of_all_elements_located(locator),
+            error_message
         )
     
-    def element_is_clickable(self, locator, timeout=TIMEOUT):
+    def element_is_clickable(self, element: WebElement|tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:                
         return wait(self.driver, timeout).until(
-            EC.element_to_be_clickable(locator)
+            EC.element_to_be_clickable(element),
+            error_message
         )
     
-    def element_is_present(self, locator, timeout=TIMEOUT):
+    def element_is_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
-            EC.presence_of_element_located(locator)
+            EC.presence_of_element_located(locator),
+            error_message
         )
     
-    def elements_are_present(self, locator, timeout=TIMEOUT):
+    def elements_are_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> list[WebElement]:
         return wait(self.driver, timeout).until(
-            EC.presence_of_all_elements_located(locator)
+            EC.presence_of_all_elements_located(locator),
+            error_message
+        )
+
+    def element_is_not_present(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement|bool:
+            return wait(self.driver, timeout).until_not(
+                EC.presence_of_element_located(locator),
+                error_message
+            )
+    
+    def element_is_not_visible(self, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+        return wait(self.driver, timeout).until(
+            EC.invisibility_of_element_located(locator),
+            error_message
         )
     
-    def element_is_not_visible(self, locator, timeout=TIMEOUT):
+    def element_is_selected(self, locator:tuple, timeout:int=TIMEOUT, error_message:str='') -> WebElement:
         return wait(self.driver, timeout).until(
-            EC.invisibility_of_element_located(locator)
+            EC.element_located_to_be_selected(locator),
+            error_message
         )
     
-    def scroll_to_element(self, locator):
-        element = self.element_is_present(locator)
-        self.driver.execute_script("arguments[0].scrollIntoView()", element)
+    def element_is_not_selected(self, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+        return wait(self.driver, timeout).until_not(
+            EC.element_located_to_be_selected(locator),
+            error_message
+        )
     
-    def dropdown(self, dropdown_locator):
+    def element_contains_text(self, target_text, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+        return wait(self.driver, timeout).until(
+            EC.text_to_be_present_in_element(locator, target_text),
+            error_message
+        )
+
+    def element_has_attribute(self, target_attribute, locator:tuple, timeout:int=TIMEOUT, error_message:str=''):
+        return wait(self.driver, timeout).until(
+            EC.element_attribute_to_include(locator, target_attribute),
+            error_message
+        )
+    
+    def scroll_to_element(self, element: WebElement|tuple) -> None:   
+        if isinstance(element, tuple):
+            element = self.element_is_present(element)
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+        return element
+    
+    def dropdown(self, dropdown_locator:tuple) -> Select:
         """
         Args:
             dropdown_locator (tuple): Selenium locator for select WebElement
@@ -58,3 +111,51 @@ class BasePage:
         """
         select = self.element_is_clickable(dropdown_locator)
         return Select(select)
+    
+    @property
+    def opened_tabs(self):
+        return self.driver.window_handles
+
+    @property
+    def current_tab(self):
+        return self.driver.current_window_handle
+    
+    def tab_close(self):
+        self.driver.close()
+
+    def click_and_switch_to_new_tab(self, element: WebElement|tuple, timeout:int=TIMEOUT) -> str:
+        tabs_before_click = self.opened_tabs
+        self.element_is_clickable(element).click()
+
+        wait(self.driver, timeout).until(EC.new_window_is_opened(tabs_before_click))
+        tabs_after_click = self.opened_tabs
+        difference = set(tabs_after_click)-set(tabs_before_click)
+        if len(difference)>1:
+            raise InvalidSwitchToTargetException('There were more than 1 new tabs opened')
+
+        new_tab = list(difference)[0]
+        self.driver.switch_to.window(new_tab)
+
+        return new_tab
+
+    def wait_for_page_load(self, timeout:int=TIMEOUT):
+        wait(self.driver, timeout).until(
+            lambda driver: driver.execute_script('return document.readyState') == 'complete'
+        )
+
+    def switch_to_iframe(self, frame: WebElement|tuple):
+        if type(frame) == tuple:
+            frame = self.element_is_present(frame)
+        self.driver.switch_to.frame(frame)
+
+    def exit_iframe(self):
+        self.driver.switch_to.default_content()
+    
+    def press_tab(self):
+        self.action.send_keys(Keys.TAB).perform()
+
+    def click_outside_element(self, element: WebElement|tuple):
+        if isinstance(element, tuple):
+            element = self.element_is_visible(element)
+        x_offset = element.size['width']/2+10
+        self.action.move_to_element_with_offset(element, x_offset, 0).click().perform()
