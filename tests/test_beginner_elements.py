@@ -27,7 +27,7 @@ class TestBeginnerElements:
             prefilled_value = 'Avengers'
 
             initial_result = input_page.append_result_message
-            assert  initial_result == f'Current value: {prefilled_value}', f'Unexpected initial append result: "{initial_result}"'
+            assert  initial_result == f'Current value: {prefilled_value}', f'Unexpected initial result: "{initial_result}"'
 
             input_page.append_text(text)
             input_page.press_tab()

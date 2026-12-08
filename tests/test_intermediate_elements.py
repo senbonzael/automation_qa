@@ -1,7 +1,6 @@
 import pytest
 from config import TEST_FILES
 import allure
-from time import sleep
 
 @allure.feature('Intermediate Level Elements')
 class TestIntermediateElements:   
@@ -569,7 +568,7 @@ class TestIntermediateElements:
 
         @allure.title('FU_008: Upload file exceeding size limit shows error')
         def test_upload_file_beyond_size_limit(self, upload_page):
-            upload_page.upload_file_for_scenario(6, TEST_FILES / 'large_image.png')
+            upload_page.upload_file_for_scenario(6, TEST_FILES / 'large_image.jpg')
             error_message = upload_page.scenario6_error_message
 
             assert error_message, 'Error message was not displayed for invalid file'
@@ -634,7 +633,6 @@ class TestIntermediateElements:
             selected_option = iframes_page.dropdown_selected_value
             iframes_page.agree_to_terms()
             iframes_page.save_prefs()
-            sleep(2)
             iframes_page.exit_iframe()
             result = iframes_page.save_prefs_result_message
 

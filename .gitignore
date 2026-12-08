@@ -1,6 +1,6 @@
 __pycache__
 .pytest_cache
-_init_.py
+template.py
 .idea/
 .vscode/
 venv/
