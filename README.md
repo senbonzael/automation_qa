@@ -5,7 +5,7 @@
 ### Стек технологий
 * **Язык**: Python 3.12+
 * **Тест-раннер**: Pytest
-* **Автоматизация браузера**: Selenium WebDriver
+* **Действия в браузере**: Selenium WebDriver
 * **Отчетность**: Allure
 
 ### Тестовое покрытие
@@ -17,16 +17,19 @@
 |Advanced|Ожидания динамических элементов, drag&drop, shadow DOM, infinite scroll|26|
 |**Всего**||137|
 
+<br>
 Тесты составлены на основе тест-кейсов, предложенных самой платформой в каждом разделе. Для проекта были отобраны сценарии с высоким приоритетом. Идентификаторы кейсов прописаны в Allure-заголовках проверок.
 
-Для надежности и более точной локализации возможных ошибок в отдельных тестах добавлены промежуточные ассерты, подтверждающие корректность предусловий для следующих шагов.
+Для надежности и более точной локализации возможных ошибок в отдельных тестах добавлены промежуточные ассерты, подтверждающие что состояние интерфейса соответствует ожидаемому перед выполнением следующих шагов.
+
+! В разделе Forms по составу тест-кейсов очевидно, что они написаны ранее для единой формы, а не для нынешней структуры с раздельными формами. Было принято осознанное решение не воспринимать это как глобальный баг и не заваливать все кейсы разом, и вместо этого адаптировать реализацию проверок под новые условия. (может это где-то в другом место написать?)
 
 
 <details><summary><h4>Перечень тест-кейсов</h4></summary>
 
 <div>
-    <h2>Beginner</h2>
-    <h3>Input Fields</h3><br>
+    <details><summary><h2>Beginner</h2></summary>
+    <h3>Input Fields</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -60,8 +63,8 @@
             <td>INP_009</td>
             <td>Readonly input cannot be edited</td>
         </tr>
-    </table><br><br>
-    <h3>Buttons</h3><br>
+    </table>
+    <h3>Buttons</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -107,8 +110,8 @@
             <td>BTN_013</td>
             <td>Click-and-hold completes after 1.5 seconds</td>
         </tr>
-    </table><br><br>
-    <h3>Dropdowns</h3><br>
+    </table>
+    <h3>Dropdowns</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -142,8 +145,8 @@
             <td>DD_012</td>
             <td>Search city combobox filters options</td>
         </tr>
-    </table><br><br>
-    <h3>Radio & Checkbox</h3><br>
+    </table>
+    <h3>Radio & Checkbox</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -181,8 +184,8 @@
             <td>RC_008</td>
             <td>Verify disabled radio button cannot be selected</td>
         </tr>
-    </table><br><br>
-    <h3>Links</h3><br>
+    </table>
+    <h3>Links</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -212,8 +215,8 @@
             <td>LNK_014</td>
             <td>Verify status code button displays the correct status</td>
         </tr>
-    </table><br><br>
-    <h3>Modal Windows</h3><br>
+    </table>
+    <h3>Modal Windows</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -247,16 +250,13 @@
             <td>MDL_008</td>
             <td>Modal can be closed by clicking outside</td>
         </tr>
-    </table><br><br>
+    </table>
+    </details>
 </div>
 
 <div>
-    <h2>Intermediate</h2>
+    <details><summary><h2>Intermediate</h2></summary>
     <h3>Forms</h3>
-    <p>Хочу сделать оговорку. Очевидно по составу тест-кейсов, что они написаны для единой формы, а не для нынешней
-        структуры с разными формами по сценариям. Было принято осознанное решение не воспринимать это как глобальный баг
-        и не заваливать все кейсы разом (хотя мы понимаем, что на реальном проекте пришлось бы с этим разобраться), а
-        лишь адаптировать реализацию проверок под новые условия.</p>
     <table>
         <tr>
             <th>ID</th>
@@ -290,8 +290,8 @@
             <td>FRM_009</td>
             <td>Reset button clears all fields</td>
         </tr>
-    </table><br><br>
-    <h3>Data Table</h3><br>
+    </table>
+    <h3>Data Table</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -337,8 +337,8 @@
             <td>DT_021</td>
             <td>Delete a book and verify the row is removed from all pages</td>
         </tr>
-    </table><br><br>
-    <h3>Alerts & Dialogs</h3><br>
+    </table>
+    <h3>Alerts & Dialogs</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -373,7 +373,7 @@
             <td>Correct notification targeted from repeated Dismiss buttons</td>
         </tr>
     </table>
-    <h3>Date Picker</h3><br>
+    <h3>Date Picker</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -403,8 +403,8 @@
             <td>DP_008</td>
             <td>Verify constrained input rejects dates after max</td>
         </tr>
-    </table><br><br>
-    <h3>Tabs & Windows</h3><br>
+    </table>
+    <h3>Tabs & Windows</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -426,8 +426,8 @@
             <td>TW_005</td>
             <td>Verify closing a tab reduces the open tab count</td>
         </tr>
-    </table><br><br>
-    <h3>Multi-Select</h3><br>
+    </table>
+    <h3>Multi-Select</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -469,8 +469,8 @@
             <td>MS_012</td>
             <td>Select a filtered option from searchable multi-select</td>
         </tr>
-    </table><br><br>
-    <h3>File Upload</h3><br>
+    </table>
+    <h3>File Upload</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -512,8 +512,8 @@
             <td>FU_012</td>
             <td>Upload progress bar role is assertable via ARIA</td>
         </tr>
-    </table><br><br>
-    <h3>iFrames</h3><br>
+    </table>
+    <h3>iFrames</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -555,12 +555,12 @@
             <td>IFR_013</td>
             <td>Submit invalid form inside iframe and assert error messages</td>
         </tr>
-    </table><br><br>
+    </table><br></details>
 </div>
 
 <div>
-    <h2>Advanced</h2>
-    <h3>Dynamic Waits</h3><br>
+    <details><summary><h2>Advanced</h2></summary>
+    <h3>Dynamic Waits</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -590,8 +590,8 @@
             <td>DW_008</td>
             <td>Verify disabled button becomes enabled after delay</td>
         </tr>
-    </table><br><br>
-    <h3>Drag & Drop</h3><br>
+    </table>
+    <h3>Drag & Drop</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -629,8 +629,8 @@
             <td>DD_012</td>
             <td>Locate un-testid'd board card via aria-label (challenge board)</td>
         </tr>
-    </table><br><br>
-    <h3>Shadow DOM</h3><br>
+    </table>
+    <h3>Shadow DOM</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -672,8 +672,8 @@
             <td>SD_013</td>
             <td>page.evaluate() to click button with no stable attributes</td>
         </tr>
-    </table><br><br>
-    <h3>Infinite Scroll</h3><br>
+    </table>
+    <h3>Infinite Scroll</h3>
     <table>
         <tr>
             <th>ID</th>
@@ -695,55 +695,48 @@
             <td>SCR_005</td>
             <td>Manual Load More button appears</td>
         </tr>
-    </table><br><br>
-</div>
+    </table></details>
+</div><br>
 
 </details>
 
 ### Структура проекта
+<pre><code>
+automation_qa/
+|
+├── data/          # Модели данных
+├── fixtures/      # Фикстуры
+├── generator/     # Генераторы тестовых данных
+├── locators/      # Локаторы
+├── pages/         # Классы страниц
+├── resources/     # Файлы, используемые в тестах
+├── tests/         # Тесты
+|
+├── config.py      # Конфигурация проекта
+├── conftest.py    # Общие фикстуры
+├── pytest.ini     
+└── requirements.txt
+</code></pre>
 
+### Применённые подходы
 
+Page Object Model (POM) — разделение логики взаимодействия со страницами, локаторов и тестовых сценариев.
+Хотелось бы что-то про API страницы еще написать. Я очень хорошо с этим справилась. Надо бы отметить?
 
+Явные ожидания — синхронизация тестов с динамическими элементами страницы.
 
-<details><summary>Наброски</summary>
+Фикстуры pytest — инициализация браузера и подготовка тестового окружения. У меня не просто инициализация браузера, а еще и создание объекта страницы? или 
+это не надо писать? или это и есть тестовое окружение? тиестовые данные и файлы
 
+Параметризация — проверка сценариев с различными входными данными. и не только, есть пара сйценариев, где благодаря параметризации проверяются разные кнопки одним тестом
 
+Генерация тестовых данных — использование Faker для создания случайных данных.
 
+Allure — структурированные отчёты с прикреплением скриншотов при падении тестов.
 
-Project structure — коротко, без перечисления каждого файла.
+Shadow DOM, iframe - про них разве надо что-то писать?
+и мне кажется, что-то еще не учтено, о чем я хотела бы рассказать...
 
-
-
-Implemented scenarios — основные функциональные области.
-
-
-
-Key approaches — POM, fixtures, explicit waits, parametrization, Faker, Shadow DOM, iframe, Allure.
-
-
-
-Setup — установка зависимостей.
-
-
-
-Run tests — команды запуска.
-
-
-
-Allure report — как сформировать и посмотреть отчёт.
-
-
-
-Limitations / project context — учебный проект, сайт для тестирования, особенности среды.
-
-The test scenarios were based on the test cases provided on the QAPractice website. High-priority cases were selected and automated using Python, Selenium and pytest.
-
-в некоторых кейсах были добавлены промежуточяные ассерты по моему усмотрению, которые подтверждают корректность предусловий для следующих шагов. они делают сценарий надёжнее и помогают точнее локализовать дефект.
-
-Если у сайта есть идентификаторы тест-кейсов, можно добавить их в таблицу. Это даст прослеживаемость: исходное требование → автоматизированный тест.
-
-добавить пояснение, что ID соответствуют тест-кейсам QAPractice.
-</details>
-
+Ну и еще будет инструвкция по запуску. просмотри мой репозиторий еще раз.. мождет я о чем-то еще забыла написать в ридми? или хватит?
 
 
