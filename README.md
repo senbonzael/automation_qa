@@ -311,25 +311,28 @@ def test_type_into_field(self, input_page, movie):
 
 ## Запуск тестов
 
-**Требования:** Python 3.12+, Google Chrome, Allure Commandline (для просмотра отчета).
+**Требования:** Python 3.12+, Google Chrome, Allure (для просмотра отчета).
 
 ```bash
 git clone https://github.com/senbonzael/automation_qa.git
 cd automation_qa
 
 python -m venv venv
-source venv/bin/activate        # Windows: .\venv\Scripts\Activate.ps1
+source venv/bin/activate      # для Linux/macOS
+.\venv\Scripts\Activate.ps1   # для Windows
 pip install -r requirements.txt
 
 pytest --alluredir=allure-results
 allure serve allure-results
 ```
 
-Запустить один уровень или один раздел:
+Запустить только часть тестов:
 
 ```bash
+# Уровень beginner
 pytest tests/test_beginner_elements.py --alluredir=allure-results --clean-alluredir
 
+# Уровень beginner раздел Input 
 pytest tests/test_beginner_elements.py -k TestInput --alluredir=allure-results --clean-alluredir
 
 ```
