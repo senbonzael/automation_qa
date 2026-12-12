@@ -6,7 +6,7 @@ template.py
 venv/
 .env
 DEBUG.py
-tests/allure-results/
-allure-results
+allure-report/
+allure-results/
 test-case-parse.py
 test-cases.html

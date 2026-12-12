@@ -2,7 +2,6 @@ allure-pytest==2.16.1
 allure-python-commons==2.16.1
 attrs==26.1.0
 certifi==2026.6.17
-cffi==2.0.0
 charset-normalizer==3.4.7
 colorama==0.4.6
 Faker==40.23.0
